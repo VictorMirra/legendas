@@ -38,11 +38,13 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
 .links{display:flex;gap:2px;flex-wrap:wrap}
 .links a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:var(--nm);font-size:15px}
 .links a:hover{color:var(--nt);background:var(--n2)}
+.navr{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap}
+.lsw{display:flex;border:1px solid var(--n2);border-radius:9px;padding:2px;gap:2px}.lsw button{min-width:38px;min-height:38px;border:0;border-radius:7px;background:none;color:var(--nm);font-weight:700;font-size:13px;cursor:pointer}.lsw button:hover{color:var(--nt)}.lsw button[aria-pressed=true]{background:var(--n2);color:var(--nt)}
 .links a.give-l{background:var(--red);color:#fff;font-weight:700;margin-left:6px}.links a.give-l:hover{background:var(--redh)}
 </style>
 <header class="top"><div class="wrap nav">
   <a class="logo" href="#traduzir"><svg width="32" height="26" viewBox="0 0 32 26" aria-hidden="true"><rect x="1" y="1" width="30" height="24" rx="5" fill="#1d1d22" stroke="#3c3c45"/><rect x="6" y="15" width="20" height="3.2" rx="1.6" fill="#ffe04a"/><rect x="10" y="19.6" width="12" height="2.6" rx="1.3" fill="#c8102e"/></svg>Tradutor de Legendas</a>
-  <nav class="links" aria-label="Seções"><a href="#editor">Editor</a><a href="#como">Como funciona</a><a href="#formatos">Formatos</a><a href="#duvidas">Dúvidas</a><a class="give-l" href="#apoie">Apoie</a></nav>
+  <div class="navr"><nav class="links" aria-label="Seções"><a href="#editor">Editor</a><a href="#como">Como funciona</a><a href="#formatos">Formatos</a><a href="#duvidas">Dúvidas</a><a class="give-l" href="#apoie">Apoie</a></nav><div class="lsw" role="group" aria-label="Idioma do site"><button type="button" data-ui="pt" aria-pressed="false">PT</button><button type="button" data-ui="en" aria-pressed="false">EN</button><button type="button" data-ui="es" aria-pressed="false">ES</button></div></div>
 </div></header>
 
 <style>
@@ -84,10 +86,10 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
           <button class="btn red" type="button" id="pick">Escolher arquivos</button>
           <span class="fmts">SRT · VTT · ASS · SSA · SBV · SUB · STL</span>
         </div>
-        <div class="subline" id="subline" dir="auto" aria-hidden="true">Solte sua legenda aqui</div>
+        <div class="subline" id="subline" data-dyn dir="auto" aria-hidden="true">Solte sua legenda aqui</div>
         <input type="file" id="fi" multiple accept=".srt,.vtt,.ass,.ssa,.sbv,.sub,.stl,.txt" hidden>
       </div>
-      <div class="files" id="files" aria-live="polite"></div>
+      <div class="files" id="files" data-dyn aria-live="polite"></div>
     </div>
 
     <style>
@@ -103,6 +105,19 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
     .seg input:checked+span{background:var(--n2);color:var(--nt);box-shadow:inset 0 0 0 1px #4a4a54}
     .seg input:focus-visible+span{outline:3px solid var(--sub)}.seg input:disabled+span{opacity:.38;cursor:not-allowed}
     .note{font-size:14px;color:var(--nm);margin:0}
+    .sws{display:flex;flex-wrap:wrap;gap:6px}
+    .sws button,.swc{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;border-radius:99px;border:1px solid var(--nl);background:var(--n0);color:var(--nm);font-size:15px;font-weight:600;cursor:pointer}
+    .sws i{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 0 0 1px #0007}
+    .sws button[aria-pressed=true],.swc.on{border-color:var(--sub);color:var(--nt);background:var(--n2)}
+    .swc{padding-left:7px}.swc input{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+    .sw{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:15px;font-weight:600;color:var(--nt);line-height:1.3}
+    .sw input{position:absolute;opacity:0;width:1px;height:1px}
+    .swk{flex:none;position:relative;width:46px;height:28px;border-radius:99px;background:var(--n0);border:1px solid var(--nl);transition:background .2s}
+    .swk::after{content:"";position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:var(--nm);transition:transform .2s,background .2s}
+    .sw input:checked+.swk{background:var(--red);border-color:var(--red)}.sw input:checked+.swk::after{transform:translateX(18px);background:#fff}
+    .sw input:focus-visible+.swk{outline:3px solid var(--sub);outline-offset:2px}
+    .covopts{display:grid;gap:8px;margin-top:4px}
+    .panel select:disabled{opacity:.5}
     .go{width:100%;min-height:54px;font-size:18px}
     .prog{display:grid;gap:8px}
     .bar{height:8px;border-radius:99px;background:var(--n0);border:1px solid var(--nl);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--sub);transition:width .3s}
@@ -110,10 +125,10 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
     .msg{margin:0;font-size:15px;min-height:1.4em}.msg.err{color:#ff8fa0}
     </style>
     <form class="panel" id="panel" novalidate>
-      <label class="fld"><span class="lbl">Idioma do arquivo</span><select id="src"></select></label>
+      <label class="fld"><span class="lbl">Idioma do arquivo</span><select id="src" data-dyn></select></label>
       <div class="fld"><span class="lbl" id="tl-l">Traduzir para</span>
-        <div class="chips" id="chips" aria-labelledby="tl-l"></div>
-        <select id="add" aria-label="Adicionar idioma de destino"></select>
+        <div class="chips" id="chips" data-dyn aria-labelledby="tl-l"></div>
+        <select id="add" data-dyn aria-label="Adicionar idioma de destino"></select>
       </div>
       <label class="fld"><span class="lbl">Formato de saída</span>
         <select id="fmt"><option value="same">Mesmo formato do arquivo</option><option value="srt">SRT (SubRip)</option><option value="vtt">VTT (WebVTT)</option><option value="ass">ASS (Advanced SubStation)</option><option value="sbv">SBV (YouTube)</option><option value="sub">SUB (SubViewer)</option><option value="stl">STL (Spruce)</option></select>
@@ -121,17 +136,29 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
       <div class="fld"><span class="lbl" id="md-l">Texto da legenda</span>
         <div class="seg" role="radiogroup" aria-labelledby="md-l"><label><input type="radio" name="mode" value="tr"><span>Só a tradução</span></label><label><input type="radio" name="mode" value="bi"><span>Tradução + original</span></label></div>
       </div>
+      <div class="fld"><span class="lbl" id="cl-l">Cor da letra</span>
+        <div class="sws" id="sws" role="group" aria-labelledby="cl-l"><button type="button" data-c="" aria-pressed="true">Padrão</button><button type="button" data-c="#ffff00" aria-pressed="false"><i style="background:#ffff00"></i>Amarela</button><button type="button" data-c="#ffffff" aria-pressed="false"><i style="background:#ffffff"></i>Branca</button><button type="button" data-c="#00e5ff" aria-pressed="false"><i style="background:#00e5ff"></i>Ciano</button><button type="button" data-c="#7cff4f" aria-pressed="false"><i style="background:#7cff4f"></i>Verde</button><label class="swc" id="swc"><input type="color" id="colp" value="#ff9f1a" aria-label="Outra cor"><span>Outra</span></label></div>
+        <p class="note">A cor vale para SRT, VTT e ASS.</p>
+      </div>
+      <div class="fld">
+        <label class="sw"><input type="checkbox" id="cov"><span class="swk" aria-hidden="true"></span><span>Faixa para cobrir legenda gravada no vídeo</span></label>
+        <div class="covopts" id="covopts" hidden>
+          <div class="seg" role="radiogroup" aria-label="Altura da faixa"><label><input type="radio" name="covh" value="1"><span>1 linha</span></label><label><input type="radio" name="covh" value="2"><span>2 linhas</span></label><label><input type="radio" name="covh" value="3"><span>3 linhas</span></label></div>
+          <div class="seg" role="radiogroup" aria-label="Cor da faixa"><label><input type="radio" name="covc" value="solid"><span>Preta</span></label><label><input type="radio" name="covc" value="semi"><span>Semitransparente</span></label></div>
+          <p class="note">A legenda sai em .ass, com a tradução em cima da faixa. Abra junto com o vídeo no VLC, mpv ou MPC-HC.</p>
+        </div>
+      </div>
       <div class="fld" hidden><span class="lbl" id="en-l">Tradução por</span>
         <div class="seg" role="radiogroup" aria-labelledby="en-l"><label><input type="radio" name="eng" value="google" id="eg"><span>Tradutor automático</span></label><label><input type="radio" name="eng" value="claude" id="ec"><span>Claude (IA)</span></label></div>
-        <p class="note" id="enote">Preparando…</p>
+        <p class="note" id="enote" data-dyn>Preparando…</p>
         <label class="fld" id="tierf" hidden><span class="lbl">Qualidade</span><select id="tier"><option value="quick">Rápida</option><option value="default">Caprichada (mais lenta)</option></select></label>
       </div>
       <button class="btn red go" type="submit" id="go">Traduzir</button>
       <div class="prog" id="prog" hidden>
         <div class="bar"><i id="bari"></i></div>
-        <div class="prow"><span id="ptxt">0 falas</span><button class="btn" type="button" id="stop">Parar</button></div>
+        <div class="prow"><span id="ptxt" data-dyn>0 falas</span><button class="btn" type="button" id="stop">Parar</button></div>
       </div>
-      <p class="msg" id="msg" role="status"></p>
+      <p class="msg" id="msg" data-dyn role="status"></p>
     </form>
   </div>
 
@@ -147,7 +174,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
   </style>
   <div class="results" id="results" hidden>
     <div class="rhead"><h2>Prontas para baixar</h2><button class="btn" type="button" id="dlall">Baixar tudo (.zip)</button></div>
-    <div class="rlist" id="rlist"></div>
+    <div class="rlist" id="rlist" data-dyn></div>
     <p class="nudge">A legenda te ajudou? <a href="#apoie">Apoie o site com um Pix de qualquer valor</a>.</p>
   </div>
 </div></section>
@@ -163,7 +190,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
 .val{padding:0 16px;cursor:pointer}.val:hover{border-color:#fff}
 .val[aria-pressed=true],.oth.on{background:#fff;color:var(--red);border-color:#fff}
 .oth{display:inline-flex;align-items:center;gap:2px;padding:0 4px 0 16px}
-.oth input{width:7em;min-height:40px;border:0;background:none;color:inherit;font:inherit;padding:0 8px}
+.oth input{width:8.6em;min-height:40px;border:0;background:none;color:inherit;font:inherit;padding:0 8px}
 .oth input::placeholder{color:inherit;opacity:.75}
 .how{margin:16px 0 0;color:#ffe4e8;font-size:15px}.how a{color:#fff;font-weight:700}
 .ticket{position:relative;background:#fff;color:#151517;border-radius:18px;padding:24px 28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 24px;align-items:center;box-shadow:0 34px 50px -30px #3d000c;--m:radial-gradient(circle 15px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 15px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;-webkit-mask:var(--m);mask:var(--m)}
@@ -175,6 +202,18 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
 .tk-k{font-size:14px;color:#3d3d44;overflow-wrap:anywhere;margin:0 0 10px}
 .ticket textarea{width:100%;height:64px;resize:none;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#3d3d44;background:#f4f4f1;border:1px solid #e4e4e0;border-radius:8px;padding:8px;overflow-wrap:anywhere}
 .ticket .btn{width:100%;margin-top:8px}
+.tkwrap{position:relative;padding-top:86px}
+.crits{position:absolute;left:14px;right:14px;top:0;height:96px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:2}
+.crit{width:96px;height:auto;overflow:visible;transform-origin:50% 100%;animation:bob 2.4s ease-in-out infinite}
+.crit.c2{animation-delay:-.8s}.crit.c3{animation-delay:-1.6s}
+.crit .sg{transform-box:fill-box;transform-origin:50% 100%;animation:wave 1.3s ease-in-out infinite}
+.crit.c2 .sg{animation-delay:-.4s}.crit.c3 .sg{animation-delay:-.9s}
+.crit .ey{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+.crit.c2 .ey{animation-delay:1.4s}.crit.c3 .ey{animation-delay:2.7s}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes wave{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes blink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.08)}}
+@media(max-width:400px){.crit{width:82px}}
 .tk-foot{grid-column:1/-1;width:100%;border-top:2px dashed #e1e1dc;padding-top:14px;font-size:14px;color:#56565d;margin:0}
 </style>
 <section class="give band" id="apoie"><div class="wrap">
@@ -185,20 +224,43 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
     <p class="how">Com “Valor livre”, você escolhe quanto doar no próprio app do banco.</p>
     <p class="how" id="intl" hidden>Está fora do Brasil? <a href="#apoie" rel="noopener">Faça sua doação internacional</a>.</p>
   </div>
+<div class="tkwrap"><div class="crits" aria-hidden="true">
+    <svg class="crit c1" viewBox="0 0 110 120"><g class="sg"><line x1="88" y1="70" x2="88" y2="30" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/><rect x="62" y="6" width="48" height="27" rx="6" fill="#fff" stroke="#151517" stroke-width="2.5"/><text data-mx="40" x="86" y="25" text-anchor="middle" font-size="14" font-weight="800" fill="#c8102e" font-family="Archivo,sans-serif">Pix?</text></g>
+      <g fill="#fff6d6" stroke="#e2cf94" stroke-width="2"><circle cx="22" cy="42" r="10"/><circle cx="36" cy="33" r="11"/><circle cx="53" cy="34" r="10"/><circle cx="66" cy="43" r="9"/><circle cx="45" cy="45" r="9"/></g>
+      <path d="M12 50h64l-7 62H19z" fill="#fff"/><path d="M26 50h10l-2 62h-8zM53 50h10l-4 62h-8z" fill="#e0213f"/><path d="M12 50h64l-7 62H19z" fill="none" stroke="#151517" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M26 65l10 -5M62 65l-10 -5" stroke="#151517" stroke-width="2.4" stroke-linecap="round"/>
+      <g class="ey"><ellipse cx="35" cy="75" rx="7.5" ry="9" fill="#151517"/><ellipse cx="54" cy="75" rx="7.5" ry="9" fill="#151517"/><circle cx="37.6" cy="71.5" r="3" fill="#fff"/><circle cx="56.6" cy="71.5" r="3" fill="#fff"/><circle cx="33" cy="78.5" r="1.4" fill="#fff"/><circle cx="52" cy="78.5" r="1.4" fill="#fff"/></g>
+      <ellipse cx="25" cy="88" rx="4.5" ry="2.8" fill="#ff8fa0"/><ellipse cx="64" cy="88" rx="4.5" ry="2.8" fill="#ff8fa0"/><path d="M39 93q2.5 -3 5 0t5 0" fill="none" stroke="#151517" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M71 84q9 -5 17 -12" fill="none" stroke="#151517" stroke-width="2.6" stroke-linecap="round"/></svg>
+    <svg class="crit c2" viewBox="0 0 110 120"><g class="sg"><line x1="22" y1="72" x2="22" y2="30" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/><rect x="-4" y="6" width="62" height="27" rx="6" fill="#fff" stroke="#151517" stroke-width="2.5"/><text data-mx="54" x="27" y="24.5" text-anchor="middle" font-size="12" font-weight="800" fill="#151517" font-family="Archivo,sans-serif">por favor!</text></g>
+            <circle cx="62" cy="74" r="37" fill="#2a2a31" stroke="#151517" stroke-width="2.5"/>
+      <g fill="#111114"><circle cx="62" cy="47" r="7"/><circle cx="88" cy="66" r="7"/><circle cx="78" cy="97" r="7"/><circle cx="46" cy="97" r="7"/><circle cx="36" cy="66" r="7"/></g>
+      <path d="M44 63l9 -5M80 63l-9 -5" stroke="#f2f2f4" stroke-width="2.4" stroke-linecap="round"/>
+      <g class="ey"><ellipse cx="53" cy="73" rx="8" ry="9.5" fill="#fff"/><ellipse cx="71" cy="73" rx="8" ry="9.5" fill="#fff"/><ellipse cx="54" cy="75" rx="5.2" ry="6.4" fill="#151517"/><ellipse cx="72" cy="75" rx="5.2" ry="6.4" fill="#151517"/><circle cx="56" cy="72.5" r="2" fill="#fff"/><circle cx="74" cy="72.5" r="2" fill="#fff"/></g>
+      <ellipse cx="46" cy="86" rx="4" ry="2.5" fill="#ff8fa0"/><ellipse cx="78" cy="86" rx="4" ry="2.5" fill="#ff8fa0"/><path d="M57 91q2.5 -3 5 0t5 0" fill="none" stroke="#f2f2f4" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M30 84q-6 -6 -8 -14" fill="none" stroke="#151517" stroke-width="2.6" stroke-linecap="round"/></svg>
+    <svg class="crit c3" viewBox="0 0 110 120"><g class="sg"><line x1="90" y1="72" x2="90" y2="30" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/><rect x="54" y="6" width="60" height="27" rx="6" fill="#fff" stroke="#151517" stroke-width="2.5"/><text data-mx="52" x="84" y="24.5" text-anchor="middle" font-size="12" font-weight="800" fill="#c8102e" font-family="Archivo,sans-serif">só R$ 1?</text></g>
+      <path d="M8 46h70v22a8 8 0 0 0 0 16v28H8V84a8 8 0 0 0 0-16z" fill="#ffe04a" stroke="#151517" stroke-width="2.5" stroke-linejoin="round"/>
+      <line x1="22" y1="50" x2="22" y2="108" stroke="#151517" stroke-width="2" stroke-dasharray="3 4"/>
+      <path d="M35 65l9 -5M68 65l-9 -5" stroke="#151517" stroke-width="2.4" stroke-linecap="round"/>
+      <g class="ey"><ellipse cx="44" cy="76" rx="7.5" ry="9" fill="#151517"/><ellipse cx="61" cy="76" rx="7.5" ry="9" fill="#151517"/><circle cx="46.6" cy="72.5" r="3" fill="#fff"/><circle cx="63.6" cy="72.5" r="3" fill="#fff"/><circle cx="42" cy="79.5" r="1.4" fill="#fff"/><circle cx="59" cy="79.5" r="1.4" fill="#fff"/></g>
+      <ellipse cx="35" cy="89" rx="4.2" ry="2.6" fill="#ff8fa0"/><ellipse cx="70" cy="89" rx="4.2" ry="2.6" fill="#ff8fa0"/><path d="M47 94q2.5 -3 5 0t5 0" fill="none" stroke="#151517" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M78 86q8 -5 12 -13" fill="none" stroke="#151517" stroke-width="2.6" stroke-linecap="round"/></svg>
+  </div>
   <div class="ticket">
-    <div class="qr" id="qr"><span class="qrph">QR Code do Pix</span></div>
+    <div class="qr" id="qr" data-dyn><span class="qrph">QR Code do Pix</span></div>
     <div>
       <div class="tk-l">Ingresso de apoio · Pix</div>
-      <div class="tk-v" id="tk-val">Valor livre</div>
+      <div class="tk-v" id="tk-val" data-dyn>Valor livre</div>
       <div id="tk-ok" hidden>
-        <p class="tk-k">Chave Pix: <strong id="pixkey"></strong></p>
+        <p class="tk-k">Chave Pix: <strong id="pixkey" data-dyn></strong></p>
         <textarea id="pixcode" readonly aria-label="Código Pix copia e cola"></textarea>
-        <button class="btn red" type="button" id="pixcopy">Copiar código Pix</button>
+        <button class="btn red" type="button" id="pixcopy" data-dyn>Copiar código Pix</button>
       </div>
       <p class="tk-k" id="tk-wait">A chave Pix está sendo configurada e aparece aqui em breve.</p>
     </div>
     <p class="tk-foot">No app do banco, escolha Pix › Ler QR Code, ou Pix › Copia e Cola e cole o código.</p>
-  </div>
+  </div></div>
 </div></section>
 
 <style>
@@ -211,7 +273,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
 </style>
 <section class="band edsec" id="editor"><div class="wrap">
   <div class="sec-h"><h2>Editor de legendas</h2><p>Não precisa traduzir para usar. Abra qualquer legenda e corrija o que estiver errado.</p>
-    <ul class="feats"><li>Edite o texto e o tempo de cada fala</li><li>Sincronize a legenda inteira: adiante ou atrase tudo em segundos</li><li>Inclua falas novas ou apague as que sobram, com desfazer</li><li>Baixe no mesmo formato ou converta para SRT, VTT, ASS e outros</li></ul>
+    <ul class="feats"><li>Edite o texto e o tempo de cada fala</li><li>Sincronize a legenda inteira: adiante ou atrase tudo em segundos</li><li>Assista com o vídeo do seu computador e acerte os tempos vendo a cena</li><li>Inclua falas novas ou apague as que sobram, com desfazer</li><li>Baixe no mesmo formato ou converta para SRT, VTT, ASS e outros</li></ul>
     <div><button class="btn red" type="button" id="edopen">Abrir uma legenda no editor</button></div>
   </div>
   <figure class="tline"><svg viewBox="0 0 600 250" role="img" aria-label="Linha do tempo de uma legenda: as falas são movidas 1,5 segundo para frente">
@@ -286,9 +348,10 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
   <div class="sec-h"><h2>Dúvidas</h2><p>O que costuma aparecer na hora de traduzir legenda.</p></div>
   <div>
     <details><summary>Quanto custa?</summary><p>Nada. O site é gratuito, sem anúncios e sem cadastro. Se ele te ajudou, dá para <a href="#apoie">apoiar com um Pix de qualquer valor</a>.</p></details>
-    <details><summary>Posso só editar ou sincronizar uma legenda?</summary><p>Pode. Em <a href="#editor">Editor de legendas</a>, abra o arquivo, corrija texto e tempos, mova todas as falas de uma vez se a legenda estiver adiantada ou atrasada e baixe no formato que quiser.</p></details>
-    <details><summary>Meus arquivos ficam guardados em algum lugar?</summary><p>Não. O arquivo é lido no seu próprio navegador e só o texto das falas vai para o serviço de tradução. Nada é salvo em servidor.</p></details>
+    <details><summary>Posso só editar ou sincronizar uma legenda?</summary><p>Pode. Em <a href="#editor">Editor de legendas</a>, abra o arquivo, corrija texto e tempos, mova todas as falas de uma vez ou abra o vídeo para sincronizar vendo a cena, e baixe no formato que quiser.</p></details>
+    <details><summary>Meus arquivos ficam guardados em algum lugar?</summary><p>Não. O arquivo é lido no seu próprio navegador e só o texto das falas vai para o serviço de tradução. Nada é salvo em servidor, e o vídeo aberto no editor nunca sai do seu computador.</p></details>
     <details><summary>Os tempos da legenda mudam?</summary><p>Não. Só o texto é traduzido. Tempos, numeração, estilos do ASS e tags como {\an8} ficam como estavam. No editor você pode ajustar tempo e texto de cada fala.</p></details>
+    <details><summary>Como cobrir uma legenda gravada no vídeo?</summary><p>Ative “Faixa para cobrir legenda gravada no vídeo” antes de baixar. O site gera um arquivo .ass com uma tarja escura na parte de baixo da tela e a tradução por cima. Abra o vídeo com esse arquivo no VLC, mpv ou MPC-HC. Para conferir antes, abra o vídeo no editor.</p></details>
     <details><summary>Apareceram letras estranhas (Ã§, Ã£, &#xFFFD;)</summary><p>O site tenta ler o arquivo em UTF-8 e, se não der, lê como ANSI (Windows-1252), que é comum em legendas antigas em português e espanhol. A legenda traduzida sempre sai em UTF-8.</p></details>
     <details><summary>Dá para traduzir para vários idiomas de uma vez?</summary><p>Sim. Adicione quantos idiomas quiser em “Traduzir para”. Cada arquivo sai uma vez por idioma, com o código no nome, como filme.pt-BR.srt.</p></details>
     <details><summary>Tem limite de tamanho?</summary><p>Não há limite fixo. Um filme tem por volta de 1.500 falas e leva menos de um minuto. Se o tradutor pausar por excesso de pedidos, espere alguns minutos e tente de novo.</p></details>
@@ -304,11 +367,24 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
 <footer class="foot band"><div class="wrap"><span><strong style="color:var(--nt)">Tradutor de Legendas</strong> · roda no seu navegador, sem cadastro</span><span style="display:flex;gap:18px;flex-wrap:wrap"><a href="#apoie">Apoie o site</a><a href="#traduzir">Voltar ao topo ↑</a></span></div></footer>
 
 <style>
-.ed{position:fixed;inset:0;z-index:60;background:var(--n0);color:var(--nt);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.ed{position:fixed;inset:0;z-index:60;background:var(--n0);color:var(--nt);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+.vpane{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 20px;align-items:start;padding:12px max(3vw,12px);border-bottom:1px solid var(--nl);background:#050506}
+.vbox{position:relative;height:min(38vh,400px);aspect-ratio:16/9;max-width:62vw;background:#000;border-radius:10px;overflow:hidden;container-type:size}
+.vbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.vbar{position:absolute;left:0;right:0;pointer-events:none}
+.vsub{position:absolute;left:5%;right:5%;bottom:7%;text-align:center;font-weight:650;font-size:max(13px,5.4cqh);line-height:1.2;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 2px 2px #000;white-space:pre-line;pointer-events:none}
+.vtools{display:grid;gap:10px;align-content:start}
+.vsel{margin:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vbtns{display:flex;flex-wrap:wrap;gap:8px}
+.vfol{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--nm);min-height:36px;cursor:pointer}.vfol input{width:18px;height:18px}
+@media(max-width:800px){.vpane{grid-template-columns:minmax(0,1fr)}.vbox{height:auto;width:100%;max-width:none}.vhelp{display:none}}
+.pl{display:none!important}.ed.hasv .pl{display:flex!important;margin:6px 0 0 auto}
+.edt tr.sel td{background:#ffe04a0f}.edt tr.sel .n span{color:var(--sub);font-weight:700}
+.edt tr.on td:first-child{box-shadow:inset 3px 0 0 var(--sub)}.edt tr.on td{background:#ffe04a14}
 .edtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px max(3vw,12px);border-bottom:1px solid var(--nl)}
 .edtop h2{font-size:26px}.edtop .fname{font-size:14px;color:var(--nm);font-weight:500}
 .edtitle{margin-right:auto;display:grid}
-.edq{width:min(320px,100%);min-height:44px;font-size:16px;background:var(--n1);border:1px solid var(--nl);border-radius:10px;padding:0 12px;color:var(--nt)}
+.edq{width:min(240px,100%);min-height:44px;font-size:16px;background:var(--n1);border:1px solid var(--nl);border-radius:10px;padding:0 12px;color:var(--nt)}
 .edbody{overflow:auto;padding:0 max(3vw,12px)}
 .edt{width:100%;max-width:1240px;margin:0 auto;border-collapse:collapse}
 .edt th{position:sticky;top:0;background:var(--n0);text-align:left;font-size:13px;color:var(--nm);padding:10px 8px;border-bottom:1px solid var(--nl);z-index:1}
@@ -317,7 +393,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
 .tmw{display:grid;gap:4px}
 .tm{width:9.6em;min-height:36px;font-size:16px;font-variant-numeric:tabular-nums;background:var(--n1);border:1px solid var(--nl);border-radius:8px;padding:0 6px;color:var(--nt)}
 .tm.bad,.edq.bad{border-color:#ff8fa0}
-.shift{display:flex;gap:6px}.edq.sh{width:10em}
+.shift{display:flex;gap:6px}.edq.sh{width:8.6em}
 .act{width:52px}.ib{display:flex;width:40px;height:40px;align-items:center;justify-content:center;border:1px solid var(--nl);background:var(--n1);color:var(--nm);border-radius:8px;cursor:pointer;font-size:20px;line-height:1;margin-bottom:6px}.ib:hover{color:var(--nt);border-color:#5a5a64}
 .ed.solo .edt th:nth-child(3),.ed.solo .orig{display:none}.orig em{color:var(--sub);font-style:normal}
 .ednote{flex-basis:100%;text-align:center;min-height:1.3em}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -327,36 +403,59 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
 @media(max-width:700px){.edt thead{display:none}.edt tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--n2)}.edt td{border:0;padding:0}.edt .n{text-align:left;padding-top:10px}.tmw{display:flex;flex-wrap:wrap}.tm{width:8.8em}.edt .orig,.edt .tx{grid-column:1/-1;width:auto;padding-top:0}.edt .act{grid-column:1/-1;width:auto;display:flex;gap:8px}.ib{margin:0}}
 </style>
 <div class="ed" id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edh">
-  <div class="edtop"><div class="edtitle"><h2 id="edh">Revisar tradução</h2><span class="fname" id="edname"></span></div>
+  <div class="edtop"><div class="edtitle"><h2 id="edh" data-dyn>Revisar tradução</h2><span class="fname" id="edname" data-dyn></span></div>
     <input class="edq" id="edq" type="search" placeholder="Buscar fala" aria-label="Buscar fala">
     <div class="shift"><input class="edq sh" id="edsh" inputmode="decimal" placeholder="+1,5 ou -0,8 s" aria-label="Mover todos os tempos, em segundos"><button class="btn" type="button" id="edshb">Mover tempos</button></div>
     <button class="btn" type="button" id="edundo" disabled>Desfazer</button>
+    <button class="btn" type="button" id="vopen">Abrir vídeo</button><input type="file" id="vfi" accept="video/*,.mkv" hidden>
     <button class="btn red" type="button" id="eddl">Baixar</button><button class="btn" type="button" id="edclose">Concluir</button></div>
-  <div class="edbody" id="edbody"><table class="edt"><thead><tr><th>#</th><th>Tempo</th><th>Original</th><th>Texto</th><th><span class="sr">Ações</span></th></tr></thead><tbody id="edtb"></tbody></table></div>
-  <div class="edfoot"><button class="btn" type="button" id="edprev">← Anterior</button><span id="edpg"></span><button class="btn" type="button" id="ednext">Próxima →</button><span class="ednote" id="ednote" role="status"></span></div>
+  <div class="vpane" id="vpane" hidden>
+    <div class="vbox" id="vbox"><video id="vid" controls playsinline preload="metadata"></video><div class="vbar" id="vbar" hidden></div><div class="vsub" id="vsub" data-dyn></div></div>
+    <div class="vtools">
+      <p class="vsel" id="vsel" data-dyn></p>
+      <div class="vbtns"><button class="btn sm" type="button" id="vstart">Início = agora</button><button class="btn sm" type="button" id="vend">Fim = agora</button><button class="btn sm red" type="button" id="vsync">Sincronizar tudo por esta fala</button></div>
+      <label class="vfol"><input type="checkbox" id="vfollow" checked><span>Seguir o vídeo na lista</span></label>
+      <p class="note vhelp">Dica: pause quando a fala selecionada começar e clique em “Sincronizar tudo por esta fala”. Todas as outras falas andam junto.</p>
+      <div><button class="btn sm" type="button" id="vclose">Fechar vídeo</button></div>
+    </div>
+  </div>
+  <div class="edbody" id="edbody"><table class="edt"><thead><tr><th>#</th><th>Tempo</th><th>Original</th><th>Texto</th><th><span class="sr">Ações</span></th></tr></thead><tbody id="edtb" data-dyn></tbody></table></div>
+  <div class="edfoot"><button class="btn" type="button" id="edprev">← Anterior</button><span id="edpg" data-dyn></span><button class="btn" type="button" id="ednext">Próxima →</button><span class="ednote" id="ednote" data-dyn role="status"></span></div>
 </div>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmtN=n=>n.toLocaleString('pt-BR');
-const kb=b=>b<1024?b+' B':(b/1024).toFixed(b<10240?1:0).replace('.',',')+' KB';
+let UI='pt';
+const LOC=()=>UI==='pt'?'pt-BR':UI;
+const fmtN=n=>n.toLocaleString(LOC());
+const kb=b=>b<1024?b+' B':(b/1024).toFixed(b<10240?1:0).replace('.',UI==='en'?'.':',')+' KB';
+const TR=[["Tradutor de legendas", "Subtitle translator", "Traductor de subtítulos"], ["Tradutor de Legendas", "Subtitle Translator", "Traductor de Subtítulos"], ["Como funciona", "How it works", "Cómo funciona"], ["Formatos", "Formats", "Formatos"], ["Dúvidas", "FAQ", "Preguntas"], ["Apoie", "Donate", "Apoya"], ["Seções", "Sections", "Secciones"], ["Idioma do site", "Site language", "Idioma del sitio"], ["Traduza legendas para qualquer idioma", "Translate subtitles into any language", "Traduce subtítulos a cualquier idioma"], ["Envie arquivos SRT, VTT, ASS, SSA, SBV, SUB ou STL, escolha um ou mais idiomas e baixe a legenda pronta. Os tempos, o itálico e as tags de posição continuam no lugar.", "Upload SRT, VTT, ASS, SSA, SBV, SUB or STL files, pick one or more languages and download the finished subtitle. Timings, italics and position tags stay in place.", "Sube archivos SRT, VTT, ASS, SSA, SBV, SUB o STL, elige uno o más idiomas y descarga el subtítulo listo. Los tiempos, la cursiva y las etiquetas de posición se mantienen."], ["Arraste os arquivos de legenda para esta tela", "Drag your subtitle files onto this screen", "Arrastra tus archivos de subtítulos a esta pantalla"], ["Escolher arquivos", "Choose files", "Elegir archivos"], ["Idioma do arquivo", "File language", "Idioma del archivo"], ["Traduzir para", "Translate to", "Traducir a"], ["Adicionar idioma de destino", "Add target language", "Agregar idioma de destino"], ["Formato de saída", "Output format", "Formato de salida"], ["Mesmo formato do arquivo", "Same format as the file", "Mismo formato del archivo"], ["Texto da legenda", "Subtitle text", "Texto del subtítulo"], ["Só a tradução", "Translation only", "Solo la traducción"], ["Tradução + original", "Translation + original", "Traducción + original"], ["Cor da letra", "Text color", "Color de la letra"], ["Padrão", "Default", "Predeterminado"], ["Amarela", "Yellow", "Amarillo"], ["Branca", "White", "Blanco"], ["Ciano", "Cyan", "Cian"], ["Verde", "Green", "Verde"], ["Outra", "Other", "Otro"], ["Outra cor", "Other color", "Otro color"], ["A cor vale para SRT, VTT e ASS.", "Color works in SRT, VTT and ASS.", "El color funciona en SRT, VTT y ASS."], ["Faixa para cobrir legenda gravada no vídeo", "Bar to cover subtitles burned into the video", "Franja para tapar subtítulos grabados en el video"], ["Altura da faixa", "Bar height", "Altura de la franja"], ["Cor da faixa", "Bar color", "Color de la franja"], ["1 linha", "1 line", "1 línea"], ["2 linhas", "2 lines", "2 líneas"], ["3 linhas", "3 lines", "3 líneas"], ["Preta", "Black", "Negra"], ["Semitransparente", "Semi-transparent", "Semitransparente"], ["A legenda sai em .ass, com a tradução em cima da faixa. Abra junto com o vídeo no VLC, mpv ou MPC-HC.", "The subtitle comes out as .ass, with the translation on top of the bar. Open it with the video in VLC, mpv or MPC-HC.", "El subtítulo sale en .ass, con la traducción sobre la franja. Ábrelo junto con el video en VLC, mpv o MPC-HC."], ["Traduzir", "Translate", "Traducir"], ["Parar", "Stop", "Detener"], ["Prontas para baixar", "Ready to download", "Listos para descargar"], ["Baixar tudo (.zip)", "Download all (.zip)", "Descargar todo (.zip)"], ["A legenda te ajudou?", "Did the subtitle help you?", "¿Te ayudó el subtítulo?"], ["Apoie o site com um Pix de qualquer valor", "Support the site with a donation of any amount", "Apoya el sitio con una donación de cualquier valor"], ["Ajude o site a continuar grátis", "Help keep the site free", "Ayuda a que el sitio siga gratis"], ["O Tradutor de Legendas não tem anúncios nem cadastro. Se ele te poupou trabalho, apoie com o valor que quiser pelo Pix. Qualquer quantia ajuda a manter o site no ar e a trazer novidades.", "Subtitle Translator has no ads and no sign-up. If it saved you time, support it with any amount you like. Every bit helps keep the site online and bring new features.", "El Traductor de Subtítulos no tiene anuncios ni registro. Si te ahorró trabajo, apóyalo con el monto que quieras. Todo ayuda a mantener el sitio en línea y a traer novedades."], ["Valor da doação", "Donation amount", "Monto de la donación"], ["Valor livre", "Any amount", "Monto libre"], ["outro valor", "other amount", "otro monto"], ["Outro valor em reais", "Other amount in reais", "Otro monto en reales"], ["Com “Valor livre”, você escolhe quanto doar no próprio app do banco.", "With “Any amount”, you choose how much to give in your banking app. Pix works with Brazilian banks; international donations are coming soon.", "Con “Monto libre”, eliges cuánto donar en la app del banco. Pix funciona con bancos de Brasil; las donaciones internacionales llegan pronto."], ["Está fora do Brasil?", "Outside Brazil?", "¿Estás fuera de Brasil?"], ["Faça sua doação internacional", "Make an international donation", "Haz tu donación internacional"], ["QR Code do Pix", "Pix QR code", "Código QR de Pix"], ["Ingresso de apoio · Pix", "Supporter ticket · Pix", "Entrada de apoyo · Pix"], ["Chave Pix:", "Pix key:", "Clave Pix:"], ["Código Pix copia e cola", "Pix copy-and-paste code", "Código Pix para copiar y pegar"], ["Copiar código Pix", "Copy Pix code", "Copiar código Pix"], ["A chave Pix está sendo configurada e aparece aqui em breve.", "The Pix key is being set up and will appear here soon.", "La clave Pix se está configurando y aparecerá aquí pronto."], ["No app do banco, escolha Pix › Ler QR Code, ou Pix › Copia e Cola e cole o código.", "In a Brazilian banking app, choose Pix › Scan QR code, or Pix › Copy and paste, and paste the code.", "En la app de un banco brasileño, elige Pix › Leer código QR, o Pix › Copiar y pegar, y pega el código."], ["por favor!", "please!", "¡porfa!"], ["só R$ 1?", "just R$1?", "¿solo R$ 1?"], ["Pix?", "Pix?", "¿Pix?"], ["Editor de legendas", "Subtitle editor", "Editor de subtítulos"], ["Não precisa traduzir para usar. Abra qualquer legenda e corrija o que estiver errado.", "No translation needed. Open any subtitle and fix whatever is wrong.", "No hace falta traducir. Abre cualquier subtítulo y corrige lo que esté mal."], ["Edite o texto e o tempo de cada fala", "Edit the text and timing of each line", "Edita el texto y el tiempo de cada línea"], ["Sincronize a legenda inteira: adiante ou atrase tudo em segundos", "Sync the whole subtitle: shift everything earlier or later in seconds", "Sincroniza todo el subtítulo: adelanta o atrasa todo en segundos"], ["Assista com o vídeo do seu computador e acerte os tempos vendo a cena", "Watch with the video from your computer and fix timings while you see the scene", "Mira con el video de tu computadora y ajusta los tiempos viendo la escena"], ["Inclua falas novas ou apague as que sobram, com desfazer", "Add new lines or delete extra ones, with undo", "Agrega líneas nuevas o borra las que sobran, con deshacer"], ["Baixe no mesmo formato ou converta para SRT, VTT, ASS e outros", "Download in the same format or convert to SRT, VTT, ASS and more", "Descarga en el mismo formato o convierte a SRT, VTT, ASS y otros"], ["Abrir uma legenda no editor", "Open a subtitle in the editor", "Abrir un subtítulo en el editor"], ["Linha do tempo de uma legenda: as falas são movidas 1,5 segundo para frente", "Subtitle timeline: every line shifted 1.5 seconds later", "Línea de tiempo de un subtítulo: las líneas se mueven 1,5 segundos"], ["Tem certeza?", "Are you sure?", "¿Seguro?"], ["O mapa diz que…", "The map says…", "El mapa dice…"], ["Que ponte?", "What bridge?", "¿Qué puente?"], ["Exatamente.", "Exactly.", "Exacto."], ["+1,5 s em todas as falas", "+1.5 s on every line", "+1,5 s en todas las líneas"], ["Quatro passos, tudo no navegador. Não precisa de cadastro nem de programa instalado.", "Four steps, all in your browser. No sign-up and nothing to install.", "Cuatro pasos, todo en el navegador. Sin registro y sin instalar nada."], ["Envie", "Upload", "Sube"], ["Arraste um ou vários arquivos. O site reconhece o formato e a codificação sozinho.", "Drag one or more files. The site detects the format and encoding on its own.", "Arrastra uno o varios archivos. El sitio reconoce solo el formato y la codificación."], ["Escolha", "Choose", "Elige"], ["Marque os idiomas de destino e o formato em que a legenda deve sair.", "Pick the target languages and the output format.", "Marca los idiomas de destino y el formato de salida."], ["Traduza", "Translate", "Traduce"], ["Cada fala é traduzida e volta para o mesmo tempo de tela, com itálico e posição.", "Each line is translated and goes back to the same screen time, with italics and position.", "Cada línea se traduce y vuelve al mismo tiempo en pantalla, con cursiva y posición."], ["Revise e baixe", "Review and download", "Revisa y descarga"], ["Ajuste qualquer fala no editor e baixe a legenda, ou todas de uma vez em .zip.", "Adjust any line in the editor and download the subtitle, or all of them at once as a .zip.", "Ajusta cualquier línea en el editor y descarga el subtítulo, o todos juntos en .zip."], ["Formatos aceitos", "Supported formats", "Formatos aceptados"], ["Entra um formato, sai o mesmo ou outro. Dá para traduzir e converter na mesma passada.", "One format in, the same or another out. You can translate and convert in one go.", "Entra un formato, sale el mismo u otro. Puedes traducir y convertir de una vez."], ["Formato", "Format", "Formato"], ["Extensão", "Extension", "Extensión"], ["Onde é usado", "Where it's used", "Dónde se usa"], ["O que é mantido", "What is kept", "Qué se mantiene"], ["Mantido", "Kept", "Se mantiene"], ["VLC, Plex, Kodi, TVs e quase todo player", "VLC, Plex, Kodi, TVs and almost every player", "VLC, Plex, Kodi, TVs y casi cualquier reproductor"], ["Tempos, itálico, negrito e cor", "Timings, italics, bold and color", "Tiempos, cursiva, negrita y color"], ["Players de navegador, Vimeo, YouTube", "Browser players, Vimeo, YouTube", "Reproductores web, Vimeo, YouTube"], ["Tempos, posição e cabeçalho", "Timings, position and header", "Tiempos, posición y encabezado"], ["Animes, fansubs, Aegisub", "Anime, fansubs, Aegisub", "Anime, fansubs, Aegisub"], ["Estilos, cabeçalho e tags no início da fala", "Styles, header and tags at the start of each line", "Estilos, encabezado y etiquetas al inicio de la línea"], ["Legendas antigas de anime", "Older anime subtitles", "Subtítulos antiguos de anime"], ["Estilos e cabeçalho", "Styles and header", "Estilos y encabezado"], ["Tempos", "Timings", "Tiempos"], ["SubViewer e MicroDVD", "SubViewer and MicroDVD", "SubViewer y MicroDVD"], ["DVDs e players antigos", "DVDs and older players", "DVD y reproductores antiguos"], ["Tempos ou quadros (frames)", "Timings or frames", "Tiempos o cuadros (frames)"], ["Tempos em quadros (25 fps)", "Timings in frames (25 fps)", "Tiempos en cuadros (25 fps)"], ["O que costuma aparecer na hora de traduzir legenda.", "Common questions about translating subtitles.", "Lo que suele surgir al traducir subtítulos."], ["Quanto custa?", "How much does it cost?", "¿Cuánto cuesta?"], ["Nada. O site é gratuito, sem anúncios e sem cadastro. Se ele te ajudou, dá para", "Nothing. The site is free, with no ads and no sign-up. If it helped you, you can", "Nada. El sitio es gratis, sin anuncios y sin registro. Si te ayudó, puedes"], ["apoiar com um Pix de qualquer valor", "support it with a donation of any amount", "apoyarlo con una donación de cualquier valor"], ["Posso só editar ou sincronizar uma legenda?", "Can I just edit or sync a subtitle?", "¿Puedo solo editar o sincronizar un subtítulo?"], ["Pode. Em", "Yes. In", "Sí. En"], [", abra o arquivo, corrija texto e tempos, mova todas as falas de uma vez ou abra o vídeo para sincronizar vendo a cena, e baixe no formato que quiser.", ", open the file, fix text and timings, shift every line at once or open the video to sync while watching the scene, and download it in any format.", ", abre el archivo, corrige texto y tiempos, mueve todas las líneas a la vez o abre el video para sincronizar viendo la escena, y descárgalo en el formato que quieras."], ["Meus arquivos ficam guardados em algum lugar?", "Are my files stored anywhere?", "¿Mis archivos quedan guardados en algún lugar?"], ["Não. O arquivo é lido no seu próprio navegador e só o texto das falas vai para o serviço de tradução. Nada é salvo em servidor, e o vídeo aberto no editor nunca sai do seu computador.", "No. The file is read in your own browser and only the text of the lines goes to the translation service. Nothing is saved on a server, and the video you open in the editor never leaves your computer.", "No. El archivo se lee en tu propio navegador y solo el texto de las líneas va al servicio de traducción. Nada se guarda en un servidor, y el video que abres en el editor nunca sale de tu computadora."], ["Os tempos da legenda mudam?", "Do the subtitle timings change?", "¿Cambian los tiempos del subtítulo?"], ["Não. Só o texto é traduzido. Tempos, numeração, estilos do ASS e tags como {\\an8} ficam como estavam. No editor você pode ajustar tempo e texto de cada fala.", "No. Only the text is translated. Timings, numbering, ASS styles and tags like {\\an8} stay as they were. In the editor you can adjust the timing and text of each line.", "No. Solo se traduce el texto. Tiempos, numeración, estilos ASS y etiquetas como {\\an8} quedan igual. En el editor puedes ajustar el tiempo y el texto de cada línea."], ["Como cobrir uma legenda gravada no vídeo?", "How do I cover subtitles burned into the video?", "¿Cómo tapar subtítulos grabados en el video?"], ["Ative “Faixa para cobrir legenda gravada no vídeo” antes de baixar. O site gera um arquivo .ass com uma tarja escura na parte de baixo da tela e a tradução por cima. Abra o vídeo com esse arquivo no VLC, mpv ou MPC-HC. Para conferir antes, abra o vídeo no editor.", "Turn on “Bar to cover subtitles burned into the video” before downloading. The site creates an .ass file with a dark bar at the bottom of the screen and the translation on top. Open the video with that file in VLC, mpv or MPC-HC. To check it first, open the video in the editor.", "Activa “Franja para tapar subtítulos grabados en el video” antes de descargar. El sitio genera un archivo .ass con una franja oscura en la parte de abajo de la pantalla y la traducción encima. Abre el video con ese archivo en VLC, mpv o MPC-HC. Para revisarlo antes, abre el video en el editor."], ["Apareceram letras estranhas (Ã§, Ã£, \uFFFD)", "I see strange characters (Ã§, Ã£, \uFFFD)", "Aparecen letras raras (Ã§, Ã£, \uFFFD)"], ["O site tenta ler o arquivo em UTF-8 e, se não der, lê como ANSI (Windows-1252), que é comum em legendas antigas em português e espanhol. A legenda traduzida sempre sai em UTF-8.", "The site tries to read the file as UTF-8 and, if that fails, reads it as ANSI (Windows-1252), which is common in older Portuguese and Spanish subtitles. The translated subtitle always comes out in UTF-8.", "El sitio intenta leer el archivo en UTF-8 y, si no puede, lo lee como ANSI (Windows-1252), común en subtítulos antiguos en portugués y español. El subtítulo traducido siempre sale en UTF-8."], ["Dá para traduzir para vários idiomas de uma vez?", "Can I translate into several languages at once?", "¿Se puede traducir a varios idiomas a la vez?"], ["Sim. Adicione quantos idiomas quiser em “Traduzir para”. Cada arquivo sai uma vez por idioma, com o código no nome, como filme.pt-BR.srt.", "Yes. Add as many languages as you want under “Translate to”. Each file comes out once per language, with the code in the name, like movie.en.srt.", "Sí. Agrega los idiomas que quieras en “Traducir a”. Cada archivo sale una vez por idioma, con el código en el nombre, como pelicula.es.srt."], ["Tem limite de tamanho?", "Is there a size limit?", "¿Hay límite de tamaño?"], ["Não há limite fixo. Um filme tem por volta de 1.500 falas e leva menos de um minuto. Se o tradutor pausar por excesso de pedidos, espere alguns minutos e tente de novo.", "There's no fixed limit. A movie has around 1,500 lines and takes less than a minute. If the translator pauses because of too many requests, wait a few minutes and try again.", "No hay un límite fijo. Una película tiene unas 1.500 líneas y tarda menos de un minuto. Si el traductor se pausa por exceso de pedidos, espera unos minutos e intenta de nuevo."], ["Meu arquivo .stl não abriu", "My .stl file didn't open", "Mi archivo .stl no abrió"], ["O site aceita o STL em texto (Spruce). O EBU STL, usado em TV e gravado em formato binário, não é aceito.", "The site accepts text STL (Spruce). EBU STL, used in TV and stored in binary format, is not supported.", "El sitio acepta STL de texto (Spruce). El EBU STL, usado en TV y guardado en formato binario, no se admite."], ["· roda no seu navegador, sem cadastro", "· runs in your browser, no sign-up", "· funciona en tu navegador, sin registro"], ["Apoie o site", "Support the site", "Apoya el sitio"], ["Voltar ao topo ↑", "Back to top ↑", "Volver arriba ↑"], ["Buscar fala", "Search lines", "Buscar línea"], ["+1,5 ou -0,8 s", "+1.5 or -0.8 s", "+1,5 o -0,8 s"], ["Mover todos os tempos, em segundos", "Shift all timings, in seconds", "Mover todos los tiempos, en segundos"], ["Mover tempos", "Shift timings", "Mover tiempos"], ["Desfazer", "Undo", "Deshacer"], ["Abrir vídeo", "Open video", "Abrir video"], ["Baixar", "Download", "Descargar"], ["Concluir", "Done", "Listo"], ["Tempo", "Time", "Tiempo"], ["Texto", "Text", "Texto"], ["Ações", "Actions", "Acciones"], ["← Anterior", "← Previous", "← Anterior"], ["Próxima →", "Next →", "Siguiente →"], ["Início = agora", "Start = now", "Inicio = ahora"], ["Fim = agora", "End = now", "Fin = ahora"], ["Sincronizar tudo por esta fala", "Sync everything to this line", "Sincronizar todo con esta línea"], ["Seguir o vídeo na lista", "Follow the video in the list", "Seguir el video en la lista"], ["Dica: pause quando a fala selecionada começar e clique em “Sincronizar tudo por esta fala”. Todas as outras falas andam junto.", "Tip: pause when the selected line starts and click “Sync everything to this line”. All other lines move with it.", "Consejo: pausa cuando empiece la línea seleccionada y haz clic en “Sincronizar todo con esta línea”. Todas las demás líneas se mueven con ella."], ["Fechar vídeo", "Close video", "Cerrar video"], ["Mais usados", "Most used", "Más usados"], ["Todos os idiomas", "All languages", "Todos los idiomas"], ["Detectar automaticamente", "Detect automatically", "Detectar automáticamente"], ["+ Adicionar idioma", "+ Add language", "+ Agregar idioma"], ["Nenhum idioma escolhido.", "No language selected.", "Ningún idioma elegido."], ["Tirar {l}", "Remove {l}", "Quitar {l}"], ["Nenhum arquivo ainda.", "No files yet.", "Todavía no hay archivos."], ["Testar com uma legenda de exemplo", "Try a sample subtitle", "Probar con un subtítulo de ejemplo"], ["{n} falas", "{n} lines", "{n} líneas"], ["{n} arquivo", "{n} file", "{n} archivo"], ["{n} arquivos", "{n} files", "{n} archivos"], ["Adicionar mais", "Add more", "Agregar más"], ["Editar", "Edit", "Editar"], ["Remover {f}", "Remove {f}", "Quitar {f}"], ["STL binário (EBU) não é aceito", "Binary STL (EBU) is not supported", "El STL binario (EBU) no se admite"], ["Nenhuma fala encontrada neste arquivo", "No lines found in this file", "No se encontraron líneas en este archivo"], ["Não foi possível ler este arquivo", "Couldn't read this file", "No se pudo leer este archivo"], ["Editada", "Edited", "Editado"], ["de {f}", "from {f}", "de {f}"], ["Revisar", "Review", "Revisar"], ["Copiar", "Copy", "Copiar"], ["Copiado", "Copied", "Copiado"], ["Envie pelo menos um arquivo de legenda.", "Upload at least one subtitle file.", "Sube al menos un archivo de subtítulos."], ["Escolha pelo menos um idioma de destino.", "Choose at least one target language.", "Elige al menos un idioma de destino."], ["Nenhum serviço de tradução disponível aqui.", "No translation service is available here.", "No hay servicio de traducción disponible aquí."], ["{a} de {b} falas", "{a} of {b} lines", "{a} de {b} líneas"], ["Traduzindo {f} para {l}…", "Translating {f} to {l}…", "Traduciendo {f} a {l}…"], ["Pronto: {n} legenda traduzida.", "Done: {n} subtitle translated.", "Listo: {n} subtítulo traducido."], ["Pronto: {n} legendas traduzidas.", "Done: {n} subtitles translated.", "Listo: {n} subtítulos traducidos."], ["Tradução interrompida. O que ficou pronto está abaixo.", "Translation stopped. What's done is below.", "Traducción detenida. Lo que quedó listo está abajo."], ["Tradução interrompida.", "Translation stopped.", "Traducción detenida."], ["Algo deu errado na tradução. Tente de novo.", "Something went wrong with the translation. Try again.", "Algo salió mal en la traducción. Intenta de nuevo."], ["O tradutor pausou por excesso de pedidos. Espere alguns minutos e tente de novo.", "The translator paused due to too many requests. Wait a few minutes and try again.", "El traductor se pausó por exceso de pedidos. Espera unos minutos e intenta de nuevo."], ["Sem conexão com o serviço de tradução. Verifique a internet e tente de novo.", "Can't reach the translation service. Check your internet and try again.", "Sin conexión con el servicio de traducción. Revisa tu internet e intenta de nuevo."], ["O serviço de tradução recusou o pedido. Tente de novo em instantes.", "The translation service refused the request. Try again in a moment.", "El servicio de traducción rechazó el pedido. Intenta de nuevo en un momento."], ["A tradução voltou incompleta. Tente de novo.", "The translation came back incomplete. Try again.", "La traducción volvió incompleta. Intenta de nuevo."], ["Baixar não está disponível nesta visualização. Use “Copiar”.", "Download isn't available in this view. Use “Copy”.", "La descarga no está disponible en esta vista. Usa “Copiar”."], ["Não foi possível baixar aqui. Use “Copiar”.", "Couldn't download here. Use “Copy”.", "No se pudo descargar aquí. Usa “Copiar”."], ["Não foi possível preparar o arquivo. Use “Copiar”.", "Couldn't prepare the file. Use “Copy”.", "No se pudo preparar el archivo. Usa “Copiar”."], ["Não foi possível gerar o .zip. Baixe uma por uma.", "Couldn't create the .zip. Download them one by one.", "No se pudo generar el .zip. Descárgalos uno por uno."], ["O navegador bloqueou a cópia.", "The browser blocked copying.", "El navegador bloqueó la copia."], ["Não encontrei falas nesse arquivo.", "No lines found in that file.", "No encontré líneas en ese archivo."], ["Revisar tradução", "Review translation", "Revisar traducción"], ["Editar legenda", "Edit subtitle", "Editar subtítulo"], ["Início da fala {n}", "Start of line {n}", "Inicio de la línea {n}"], ["Fim da fala {n}", "End of line {n}", "Fin de la línea {n}"], ["Texto da fala {n}", "Text of line {n}", "Texto de la línea {n}"], ["Fala nova", "New line", "Línea nueva"], ["Inserir fala depois", "Insert line after", "Insertar línea después"], ["Inserir fala depois da {n}", "Insert line after {n}", "Insertar línea después de la {n}"], ["Excluir fala", "Delete line", "Eliminar línea"], ["Excluir fala {n}", "Delete line {n}", "Eliminar línea {n}"], ["Tocar fala {n}", "Play line {n}", "Reproducir línea {n}"], ["Nenhuma fala com esse texto.", "No lines with that text.", "Ninguna línea con ese texto."], ["Página {p} de {t}", "Page {p} of {t}", "Página {p} de {t}"], ["Fala {n} incluída.", "Line {n} added.", "Línea {n} agregada."], ["A legenda precisa ter pelo menos uma fala.", "The subtitle needs at least one line.", "El subtítulo necesita al menos una línea."], ["Fala {n} excluída. Use “Desfazer” se foi sem querer.", "Line {n} deleted. Use “Undo” if it was a mistake.", "Línea {n} eliminada. Usa “Deshacer” si fue sin querer."], ["Digite os segundos: +1,5 atrasa a legenda, -0,8 adianta.", "Type the seconds: +1.5 delays the subtitle, -0.8 moves it earlier.", "Escribe los segundos: +1,5 atrasa el subtítulo, -0,8 lo adelanta."], ["Todas as falas foram atrasadas em {s} s.", "All lines were delayed by {s} s.", "Todas las líneas se atrasaron {s} s."], ["Todas as falas foram adiantadas em {s} s.", "All lines were moved earlier by {s} s.", "Todas las líneas se adelantaron {s} s."], ["Desfeito.", "Undone.", "Deshecho."], ["Clique numa fala da lista para selecionar.", "Click a line in the list to select it.", "Haz clic en una línea de la lista para seleccionarla."], ["Fala selecionada: {n}", "Selected line: {n}", "Línea seleccionada: {n}"], ["Selecione uma fala na lista primeiro.", "Select a line in the list first.", "Selecciona una línea en la lista primero."], ["Início da fala {n} ajustado.", "Start of line {n} set.", "Inicio de la línea {n} ajustado."], ["Fim da fala {n} ajustado.", "End of line {n} set.", "Fin de la línea {n} ajustado."], ["O fim precisa ser depois do início.", "The end must come after the start.", "El fin debe ser después del inicio."], ["Todas as falas foram movidas {s} s.", "All lines were shifted {s} s.", "Todas las líneas se movieron {s} s."], ["Vídeo aberto: {f}", "Video opened: {f}", "Video abierto: {f}"], ["Este navegador não conseguiu abrir o vídeo. Tente um arquivo MP4 ou WebM (MKV costuma abrir no Chrome).", "This browser couldn't open the video. Try an MP4 or WebM file (MKV usually opens in Chrome).", "Este navegador no pudo abrir el video. Prueba un archivo MP4 o WebM (MKV suele abrir en Chrome)."], ["Código copiado!", "Code copied!", "¡Código copiado!"], ["Código selecionado: copie com Ctrl+C", "Code selected: copy with Ctrl+C", "Código seleccionado: copia con Ctrl+C"], ["Use o código Pix copia e cola ao lado.", "Use the Pix copy-and-paste code instead.", "Usa el código Pix para copiar y pegar."]];
+const DICT={en:{},es:{}};TR.forEach(([p,e,x])=>{DICT.en[p]=e;DICT.es[p]=x});
+function t(k,v){let r=UI==='pt'?k:(DICT[UI][k]??k);if(v)r=r.replace(/\{(\w+)\}/g,(_,n)=>v[n]??'');return r}
 
 /* ---------- idiomas ---------- */
-const LANGS=`af:Africâner|ak:Akan (twi)|sq:Albanês|de:Alemão|am:Amárico|ar:Árabe|hy:Armênio|as:Assamês|ay:Aimará|az:Azerbaijano|bm:Bambara|eu:Basco|bn:Bengali|be:Bielorrusso|my:Birmanês|bs:Bósnio|bg:Búlgaro|kn:Canarês|ca:Catalão|kk:Cazaque|ceb:Cebuano|ny:Chichewa|zh-CN:Chinês (simplificado)|zh-TW:Chinês (tradicional)|si:Cingalês|ko:Coreano|co:Corso|ht:Crioulo haitiano|hr:Croata|ku:Curdo (kurmanji)|ckb:Curdo (sorani)|da:Dinamarquês|dv:Divehi|doi:Dogri|sk:Eslovaco|sl:Esloveno|es:Espanhol|eo:Esperanto|et:Estoniano|ee:Ewe|tl:Filipino|fi:Finlandês|fr:Francês|fy:Frísio|gd:Gaélico escocês|gl:Galego|cy:Galês|lg:Ganda|ka:Georgiano|el:Grego|gn:Guarani|gu:Guzerate|ha:Hauçá|haw:Havaiano|iw:Hebraico|hi:Hindi|hmn:Hmong|nl:Holandês|hu:Húngaro|ig:Igbo|yi:Iídiche|ilo:Ilocano|id:Indonésio|en:Inglês|yo:Iorubá|ga:Irlandês|is:Islandês|it:Italiano|ja:Japonês|jw:Javanês|km:Khmer|rw:Kinyarwanda|gom:Konkani|kri:Krio|lo:Laosiano|la:Latim|lv:Letão|ln:Lingala|lt:Lituano|lb:Luxemburguês|mk:Macedônio|mai:Maithili|ms:Malaio|ml:Malaiala|mg:Malgaxe|mt:Maltês|mi:Maori|mr:Marati|mni-Mtei:Meitei (manipuri)|lus:Mizo|mn:Mongol|ne:Nepalês|no:Norueguês|or:Oriá|om:Oromo|ps:Pashto|fa:Persa|pl:Polonês|pt:Português (Brasil)|pt-PT:Português (Portugal)|pa:Punjabi|qu:Quíchua|ky:Quirguiz|ro:Romeno|ru:Russo|sm:Samoano|sa:Sânscrito|nso:Sepedi|sr:Sérvio|st:Sesoto|sn:Shona|sd:Sindi|so:Somali|sw:Suaíli|sv:Sueco|su:Sundanês|tg:Tadjique|th:Tailandês|ta:Tâmil|tt:Tártaro|cs:Tcheco|te:Telugu|ti:Tigrínia|ts:Tsonga|tr:Turco|tk:Turcomeno|uk:Ucraniano|ug:Uigur|ur:Urdu|uz:Uzbeque|vi:Vietnamita|xh:Xhosa|zu:Zulu`
-  .split('|').map(x=>{const i=x.indexOf(':');return[x.slice(0,i),x.slice(i+1)]}).sort((a,b)=>a[1].localeCompare(b[1],'pt'));
-const LN=Object.fromEntries(LANGS);
+const LANGS0=`af:Africâner|ak:Akan (twi)|sq:Albanês|de:Alemão|am:Amárico|ar:Árabe|hy:Armênio|as:Assamês|ay:Aimará|az:Azerbaijano|bm:Bambara|eu:Basco|bn:Bengali|be:Bielorrusso|my:Birmanês|bs:Bósnio|bg:Búlgaro|kn:Canarês|ca:Catalão|kk:Cazaque|ceb:Cebuano|ny:Chichewa|zh-CN:Chinês (simplificado)|zh-TW:Chinês (tradicional)|si:Cingalês|ko:Coreano|co:Corso|ht:Crioulo haitiano|hr:Croata|ku:Curdo (kurmanji)|ckb:Curdo (sorani)|da:Dinamarquês|dv:Divehi|doi:Dogri|sk:Eslovaco|sl:Esloveno|es:Espanhol|eo:Esperanto|et:Estoniano|ee:Ewe|tl:Filipino|fi:Finlandês|fr:Francês|fy:Frísio|gd:Gaélico escocês|gl:Galego|cy:Galês|lg:Ganda|ka:Georgiano|el:Grego|gn:Guarani|gu:Guzerate|ha:Hauçá|haw:Havaiano|iw:Hebraico|hi:Hindi|hmn:Hmong|nl:Holandês|hu:Húngaro|ig:Igbo|yi:Iídiche|ilo:Ilocano|id:Indonésio|en:Inglês|yo:Iorubá|ga:Irlandês|is:Islandês|it:Italiano|ja:Japonês|jw:Javanês|km:Khmer|rw:Kinyarwanda|gom:Konkani|kri:Krio|lo:Laosiano|la:Latim|lv:Letão|ln:Lingala|lt:Lituano|lb:Luxemburguês|mk:Macedônio|mai:Maithili|ms:Malaio|ml:Malaiala|mg:Malgaxe|mt:Maltês|mi:Maori|mr:Marati|mni-Mtei:Meitei (manipuri)|lus:Mizo|mn:Mongol|ne:Nepalês|no:Norueguês|or:Oriá|om:Oromo|ps:Pashto|fa:Persa|pl:Polonês|pt:Português (Brasil)|pt-PT:Português (Portugal)|pa:Punjabi|qu:Quíchua|ky:Quirguiz|ro:Romeno|ru:Russo|sm:Samoano|sa:Sânscrito|nso:Sepedi|sr:Sérvio|st:Sesoto|sn:Shona|sd:Sindi|so:Somali|sw:Suaíli|sv:Sueco|su:Sundanês|tg:Tadjique|th:Tailandês|ta:Tâmil|tt:Tártaro|cs:Tcheco|te:Telugu|ti:Tigrínia|ts:Tsonga|tr:Turco|tk:Turcomeno|uk:Ucraniano|ug:Uigur|ur:Urdu|uz:Uzbeque|vi:Vietnamita|xh:Xhosa|zu:Zulu`
+  .split('|').map(x=>{const i=x.indexOf(':');return[x.slice(0,i),x.slice(i+1)]});
+let LANGS=LANGS0.slice().sort((a,b)=>a[1].localeCompare(b[1],'pt'));
+const LN=Object.fromEntries(LANGS0);
 const TOP=['pt','en','es','fr','it','de','ja','ko','zh-CN'];
-const opts=()=>`<optgroup label="Mais usados">${TOP.map(c=>`<option value="${c}">${LN[c]}</option>`).join('')}</optgroup><optgroup label="Todos os idiomas">${LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</optgroup>`;
-$('#src').innerHTML=`<option value="auto">Detectar automaticamente</option>`+opts();
+const DNMAP={'zh-CN':'zh-Hans','zh-TW':'zh-Hant',iw:'he',jw:'jv',tl:'fil','mni-Mtei':'mni',pt:'pt-BR'};
+function rebuildLangs(){let dn=null;if(UI!=='pt'){try{dn=new Intl.DisplayNames([UI],{type:'language',fallback:'code'})}catch(e){}}
+  for(const[c,n]of LANGS0){let x=n;if(dn){const k=DNMAP[c]||c;try{const y=dn.of(k);if(y&&y!==k)x=y.charAt(0).toUpperCase()+y.slice(1)}catch(e){}}LN[c]=x}
+  LANGS=LANGS0.map(([c])=>[c,LN[c]]).sort((a,b)=>a[1].localeCompare(b[1],UI))}
+const opts=()=>`<optgroup label="${esc(t('Mais usados'))}">${TOP.map(c=>`<option value="${c}">${esc(LN[c])}</option>`).join('')}</optgroup><optgroup label="${esc(t('Todos os idiomas'))}">${LANGS.map(([c,n])=>`<option value="${c}">${esc(n)}</option>`).join('')}</optgroup>`;
+function fillSrc(){const el=$('#src'),v=el.value||S.src;el.innerHTML=`<option value="auto">${esc(t('Detectar automaticamente'))}</option>`+opts();el.value=LN[v]?v:'auto'}
 const tag=l=>({pt:'pt-BR',iw:'he',jw:'jv'})[l]||l;
 
 /* ---------- preferências ---------- */
-const S={targets:['pt'],fmt:'same',mode:'tr',engine:'',tier:'quick',src:'auto'};
+const S={targets:['pt'],fmt:'same',mode:'tr',engine:'',tier:'quick',src:'auto',color:'',cover:false,covh:2,covc:'solid',ui:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem('tl-set')||'{}'))}catch(e){}
 S.targets=(Array.isArray(S.targets)?S.targets:[]).filter(c=>LN[c]);
 const persist=()=>{try{localStorage.setItem('tl-set',JSON.stringify(S))}catch(e){}};
+UI=['pt','en','es'].includes(S.ui)?S.ui:(/^es/i.test(navigator.language||'')?'es':/^pt/i.test(navigator.language||'')?'pt':'en');
+rebuildLangs();fillSrc();
 
 /* ---------- tempos ---------- */
 const p2=(n,l=2)=>String(n).padStart(l,'0');
@@ -452,7 +551,7 @@ const SUBHEAD=`[INFORMATION]
 `;
 const W={
   srt:(d,I,T)=>I.map((it,i)=>`${i+1}\n${ts(it.s,',')} --> ${ts(it.e,',')}\n${T[i]}`).join('\n\n')+'\n',
-  vtt:(d,I,T,same)=>(same&&d.head?d.head:'WEBVTT')+'\n\n'+I.map((it,i)=>`${same&&it.c&&it.c.id?it.c.id+'\n':''}${ts(it.s,'.')} --> ${ts(it.e,'.')}${same&&it.c?it.c.set||'':''}\n${T[i]}`).join('\n\n')+'\n',
+  vtt:(d,I,T,same)=>(same&&d.head?d.head:'WEBVTT')+(S.color?'\n\nSTYLE\n::cue {\n  color: '+S.color+';\n}':'')+'\n\n'+I.map((it,i)=>`${same&&it.c&&it.c.id?it.c.id+'\n':''}${ts(it.s,'.')} --> ${ts(it.e,'.')}${same&&it.c?it.c.set||'':''}\n${T[i]}`).join('\n\n')+'\n',
   sbv:(d,I,T)=>I.map((it,i)=>`${tsb(it.s)},${tsb(it.e)}\n${T[i]}`).join('\n\n')+'\n',
   sub:(d,I,T,same)=>(same&&d.head?d.head+'\n':SUBHEAD)+I.map((it,i)=>`${tsc(it.s)},${tsc(it.e)}\n${T[i].replace(/\n/g,'[br]')}`).join('\n\n')+'\n',
   mdvd:(d,I,T)=>(d.head?d.head+'\n':'')+I.map((it,i)=>`{${Math.round(it.s*d.fps/1000)}}{${Math.round(it.e*d.fps/1000)}}${T[i].replace(/\n/g,'|')}`).join('\n')+'\n',
@@ -466,11 +565,26 @@ function assRaw(d,I,T){
   const first=Math.min(...own),out=[];
   d.raw.forEach((l,i)=>{if(i===first)out.push(...pre);if(own.has(i)){if(at.has(i))out.push(...at.get(i))}else out.push(l)});
   return out.join('\n')}
-const outFmt=src=>S.fmt==='same'?src:S.fmt;
+const outFmt=src=>S.cover?'ass':S.fmt==='same'?src:S.fmt;
+const assCol=c=>{const h=c.replace('#','');return`&H${(h.slice(4,6)+h.slice(2,4)+h.slice(0,2)).toUpperCase()}&`};
+function colorize(x,to){const c=S.color;if(!c||!x)return x;if(to==='srt')return`<font color="${c}">${x}</font>`;if(kind(to)==='ass')return`{\\1c${assCol(c)}}`+x;return x}
+const COVH={1:.12,2:.19,3:.26};
+const coverGeom=()=>({h:COVH[S.covh]||.19,b:.035});
+function coverAss(I,T){
+  const PW=1920,PH=1080,{h,b}=coverGeom(),y2=Math.round(PH*(1-b)),y1=y2-Math.round(PH*h),yc=Math.round((y1+y2)/2);
+  const bar=S.covc==='semi'?'&H60000000':'&H00000000',txt=S.color?'&H00'+assCol(S.color).slice(2,-1):'&H00FFFFFF',fs=h<.15?52:58;
+  const head=`[Script Info]\nScriptType: v4.00+\nPlayResX: ${PW}\nPlayResY: ${PH}\nWrapStyle: 0\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Faixa,Arial,20,${bar},${bar},${bar},${bar},0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1\nStyle: Legenda,Arial,${fs},${txt},&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,2,0,5,40,40,0,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`;
+  const iv=I.map(it=>[it.s,it.e]).filter(x=>x[1]>x[0]).sort((a,z)=>a[0]-z[0]),bars=[];
+  for(const[a,z]of iv){const L=bars[bars.length-1];if(L&&a-L[1]<600)L[1]=Math.max(L[1],z);else bars.push([a,z])}
+  const shape=`{\\p1\\pos(0,0)}m 0 ${y1} l ${PW} ${y1} ${PW} ${y2} 0 ${y2}{\\p0}`;
+  const L=bars.map(([a,z])=>`Dialogue: 0,${tsa(a)},${tsa(z)},Faixa,,0,0,0,,${shape}`);
+  I.forEach((it,i)=>{const x=T[i].replace(/\\(?:an?\d+|pos\([^)]*\)|move\([^)]*\))/g,'').replace(/\{\}/g,'');if(plain(x))L.push(`Dialogue: 1,${tsa(it.s)},${tsa(it.e)},Legenda,,0,0,0,,{\\an5\\pos(${PW/2},${yc})}${x.replace(/\n/g,'\\N')}`)});
+  return head+L.join('\n')+'\n'}
 function build(o){const d=o.f.doc,to=outFmt(d.fmt),bi=S.mode==='bi'&&o.l;
-  const I=kind(d.fmt)==='ass'&&kind(to)!=='ass'?o.items.filter(it=>!/\\p[1-9]/.test(it.tx)):o.items;
-  const T=I.map(it=>{let t=conv(it.tx,d.fmt,to);if(bi&&it.c&&it.tx!==it.c.text){const p=plain(it.c.text);if(p)t+='\n'+deco(p,kind(to))}return t});
-  return(to==='vtt'?'':'\uFEFF')+W[to](d,I,T,to===d.fmt)}
+  const I=kind(d.fmt)==='ass'&&(S.cover||kind(to)!=='ass')?o.items.filter(it=>!/\\p[1-9]/.test(it.tx)):o.items;
+  const T=I.map(it=>{let x=conv(it.tx,d.fmt,to);if(bi&&it.c&&it.tx!==it.c.text){const p=plain(it.c.text);if(p)x+='\n'+deco(p,kind(to))}return S.cover?x:colorize(x,to)});
+  if(S.cover)return'﻿'+coverAss(I,T);
+  return(to==='vtt'?'':'﻿')+W[to](d,I,T,to===d.fmt)}
 function baseName(n){let b=n.replace(/\.[^.]+$/,'');const m=b.match(/\.([a-z]{2,3})(?:[-_]([a-z]{2}))?$/i);if(m&&(LN[m[1].toLowerCase()]||/^(eng|por|pob|spa|fre|fra|ger|deu|ita|jpn|chi|kor|rus)$/i.test(m[1])))b=b.slice(0,-m[0].length);return b||'legenda'}
 const outName=o=>{const x=FM[outFmt(o.f.doc.fmt)][1];return o.l?`${baseName(o.f.name)}.${tag(o.l)}.${x}`:`${o.f.name.replace(/\.[^.]+$/,'')||'legenda'}.${x}`};
 
@@ -559,14 +673,14 @@ async function addFiles(list){const added=[];
 }
 function renderFiles(){
   const box=$('#files');
-  if(!files.length){box.innerHTML=`<div class="empty">Nenhum arquivo ainda.<button class="link" type="button" id="demo">Testar com uma legenda de exemplo</button></div>`;return}
+  if(!files.length){box.innerHTML=`<div class="empty">${esc(t('Nenhum arquivo ainda.'))}<button class="link" type="button" id="demo">${esc(t('Testar com uma legenda de exemplo'))}</button></div>`;return}
   const tot=files.reduce((a,f)=>a+f.size,0);
-  box.innerHTML=files.map(f=>`<div class="frow"><div><div class="fname" title="${esc(f.name)}">${esc(f.name)}</div><div class="fmeta ${f.err?'bad':''}">${f.err?esc(f.err):`${fmtN(f.doc.cues.length)} falas · ${kb(f.size)} · ${f.enc}`}</div></div><span class="badge">${f.err?'?':FM[f.doc.fmt][0]}</span>${f.err?'<span></span>':`<button class="btn sm" type="button" data-edit="${f.id}">Editar</button>`}<button class="x" type="button" data-rm="${f.id}" aria-label="Remover ${esc(f.name)}">×</button></div>`).join('')
-    +`<div class="ftot">${files.length} ${files.length>1?'arquivos':'arquivo'} · ${kb(tot)}<button class="link" type="button" id="more">Adicionar mais</button></div>`;
+  box.innerHTML=files.map(f=>`<div class="frow"><div><div class="fname" title="${esc(f.name)}">${esc(f.name)}</div><div class="fmeta ${f.err?'bad':''}">${f.err?esc(t(f.err)):`${esc(t('{n} falas',{n:fmtN(f.doc.cues.length)}))} · ${kb(f.size)} · ${f.enc}`}</div></div><span class="badge">${f.err?'?':FM[f.doc.fmt][0]}</span>${f.err?'<span></span>':`<button class="btn sm" type="button" data-edit="${f.id}">${esc(t('Editar'))}</button>`}<button class="x" type="button" data-rm="${f.id}" aria-label="${esc(t('Remover {f}',{f:f.name}))}">×</button></div>`).join('')
+    +`<div class="ftot">${esc(t(files.length>1?'{n} arquivos':'{n} arquivo',{n:files.length}))} · ${kb(tot)}<button class="link" type="button" id="more">${esc(t('Adicionar mais'))}</button></div>`;
 }
 function renderChips(){
-  $('#chips').innerHTML=S.targets.map(c=>`<span class="chip">${esc(LN[c])}<button type="button" data-un="${c}" aria-label="Tirar ${esc(LN[c])}">×</button></span>`).join('')||`<span class="note">Nenhum idioma escolhido.</span>`;
-  $('#add').innerHTML=`<option value="">+ Adicionar idioma</option>`+opts();
+  $('#chips').innerHTML=S.targets.map(c=>`<span class="chip">${esc(LN[c])}<button type="button" data-un="${c}" aria-label="${esc(t('Tirar {l}',{l:LN[c]}))}">×</button></span>`).join('')||`<span class="note">${esc(t('Nenhum idioma escolhido.'))}</span>`;
+  $('#add').innerHTML=`<option value="">${esc(t('+ Adicionar idioma'))}</option>`+opts();
 }
 function renderEngine(){
   const g=$('#eg'),c=$('#ec');g.disabled=!canGoogle;c.disabled=!claudeFn;
@@ -576,7 +690,7 @@ function renderEngine(){
 }
 function renderOuts(){
   $('#results').hidden=!outs.length;
-  $('#rlist').innerHTML=outs.map(o=>`<div class="rrow"><div><div class="fname">${esc(outName(o))}</div><div class="fmeta">${o.l?esc(LN[o.l]):'Editada'} · ${fmtN(o.items.length)} falas · de ${esc(o.f.name)}</div></div><div class="racts"><button class="btn" type="button" data-ed="${o.id}">${o.l?'Revisar':'Editar'}</button><button class="btn" type="button" data-cp="${o.id}">Copiar</button><button class="btn red" type="button" data-dl="${o.id}">Baixar</button></div></div>`).join('');
+  $('#rlist').innerHTML=outs.map(o=>`<div class="rrow"><div><div class="fname">${esc(outName(o))}</div><div class="fmeta">${o.l?esc(LN[o.l]):esc(t('Editada'))} · ${esc(t('{n} falas',{n:fmtN(o.items.length)}))} · ${esc(t('de {f}',{f:o.f.name}))}</div></div><div class="racts"><button class="btn" type="button" data-ed="${o.id}">${esc(t(o.l?'Revisar':'Editar'))}</button><button class="btn" type="button" data-cp="${o.id}">${esc(t('Copiar'))}</button><button class="btn red" type="button" data-dl="${o.id}">${esc(t('Baixar'))}</button></div></div>`).join('');
 }
 
 /* frase de legenda na tela */
@@ -591,25 +705,25 @@ setInterval(()=>{if(reduced||subList.length<2||document.hidden)return;const el=$
 /* ---------- traduzir ---------- */
 async function run(){
   const ok=files.filter(f=>!f.err);
-  if(!ok.length)return say('Envie pelo menos um arquivo de legenda.',1);
-  if(!S.targets.length)return say('Escolha pelo menos um idioma de destino.',1);
-  if(!S.engine)return say('Nenhum serviço de tradução disponível aqui.',1);
+  if(!ok.length)return say(t('Envie pelo menos um arquivo de legenda.'),1);
+  if(!S.targets.length)return say(t('Escolha pelo menos um idioma de destino.'),1);
+  if(!S.engine)return say(t('Nenhum serviço de tradução disponível aqui.'),1);
   ctl=new AbortController();$('#go').disabled=true;$('#prog').hidden=false;outs=outs.filter(o=>!o.l);renderOuts();
   const jobs=[];for(const f of ok){const P=f.doc.cues.map(c=>prep(c.text)),idx=P.map((p,i)=>p?i:-1).filter(i=>i>=0);for(const l of S.targets)jobs.push({f,l,P,idx})}
   const total=jobs.reduce((a,j)=>a+j.idx.length,0)||1;let done=0;
-  const prog=n=>{done+=n;$('#bari').style.width=Math.min(100,done/total*100)+'%';$('#ptxt').textContent=`${fmtN(done)} de ${fmtN(total)} falas`};prog(0);
+  const prog=n=>{done+=n;$('#bari').style.width=Math.min(100,done/total*100)+'%';$('#ptxt').textContent=t('{a} de {b} falas',{a:fmtN(done),b:fmtN(total)})};prog(0);
   try{
     for(const j of jobs){
-      say(`Traduzindo ${j.f.name} para ${LN[j.l]}…`);
+      say(t('Traduzindo {f} para {l}…',{f:j.f.name,l:LN[j.l]}));
       const res=await translate(j.idx.map(i=>j.P[i].body),$('#src').value,j.l,prog,ctl);
       const items=j.f.doc.cues.map(c=>({c,s:c.s,e:c.e,tx:c.text}));j.idx.forEach((i,k)=>{items[i].tx=finish(j.P[i],res[k])??items[i].tx});
       outs.push({id:++uid,f:j.f,l:j.l,items});renderOuts();
     }
-    const nt=outs.filter(o=>o.l).length;say(`Pronto: ${nt} ${nt>1?'legendas traduzidas':'legenda traduzida'}.`);updSub();
+    const nt=outs.filter(o=>o.l).length;say(t(nt>1?'Pronto: {n} legendas traduzidas.':'Pronto: {n} legenda traduzida.',{n:nt}));updSub();
     if(nt)$('#results').scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});
   }catch(e){
-    if(e&&(e.code==='cancelled'||e.name==='AbortError'))say(outs.some(o=>o.l)?'Tradução interrompida. O que ficou pronto está abaixo.':'Tradução interrompida.');
-    else say((e&&ERR[e.code])||'Algo deu errado na tradução. Tente de novo.',1);
+    if(e&&(e.code==='cancelled'||e.name==='AbortError'))say(t(outs.some(o=>o.l)?'Tradução interrompida. O que ficou pronto está abaixo.':'Tradução interrompida.'));
+    else say(t((e&&ERR[e.code])||'Algo deu errado na tradução. Tente de novo.'),1);
     updSub();
   }finally{$('#go').disabled=false;$('#prog').hidden=true;ctl=null}
 }
@@ -618,33 +732,67 @@ async function run(){
 let zipP=null;
 const loadZip=()=>zipP||(zipP=new Promise((res,rej)=>{if(window.JSZip)return res(window.JSZip);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>res(window.JSZip);s.onerror=()=>{zipP=null;rej(new Error('zip'))};document.head.append(s)}));
 async function saveBlob(name,blob){
-  if(inClaude){if(!dlCap)return say('Baixar não está disponível nesta visualização. Use “Copiar”.',1);
-    try{await dlCap.save({filename:name,data:blob})}catch(e){if(e&&e.code!=='declined')say('Não foi possível baixar aqui. Use “Copiar”.',1)}return}
+  if(inClaude){if(!dlCap)return say(t('Baixar não está disponível nesta visualização. Use “Copiar”.'),1);
+    try{await dlCap.save({filename:name,data:blob})}catch(e){if(e&&e.code!=='declined')say(t('Não foi possível baixar aqui. Use “Copiar”.'),1)}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 async function zipOf(list){const Z=await loadZip(),z=new Z();for(const o of list){let n=outName(o),k=2;while(z.file(n))n=outName(o).replace(/(\.[^.]+)$/,` (${k++})$1`);z.file(n,build(o))}return z.generateAsync({type:'blob'})}
 async function saveOne(o){
   try{if(inClaude)await saveBlob(outName(o)+'.zip',await zipOf([o]));else await saveBlob(outName(o),new Blob([build(o)],{type:'text/plain;charset=utf-8'}))}
-  catch(e){say('Não foi possível preparar o arquivo. Use “Copiar”.',1)}
+  catch(e){say(t('Não foi possível preparar o arquivo. Use “Copiar”.'),1)}
 }
-async function saveAll(){const b=$('#dlall');b.disabled=true;try{await saveBlob('legendas-traduzidas.zip',await zipOf(outs))}catch(e){say('Não foi possível gerar o .zip. Baixe uma por uma.',1)}finally{b.disabled=false}}
-async function copyOut(o,btn){try{await navigator.clipboard.writeText(build(o).replace(/^\uFEFF/,''));btn.textContent='Copiado';setTimeout(()=>{btn.textContent='Copiar'},1600)}catch(e){say('O navegador bloqueou a cópia.',1)}}
+async function saveAll(){const b=$('#dlall');b.disabled=true;try{await saveBlob('legendas-traduzidas.zip',await zipOf(outs))}catch(e){say(t('Não foi possível gerar o .zip. Baixe uma por uma.'),1)}finally{b.disabled=false}}
+async function copyOut(o,btn){try{await navigator.clipboard.writeText(build(o).replace(/^\uFEFF/,''));btn.textContent=t('Copiado');setTimeout(()=>{btn.textContent=t('Copiar')},1600)}catch(e){say(t('O navegador bloqueou a cópia.'),1)}}
 
 /* ---------- editor ---------- */
-let ed=null,edPage=0,edQ='',undo=[];const PER=100;
-function openEd(o){ed=o;edPage=0;edQ='';undo=[];$('#edq').value='';$('#edsh').value='';$('#ednote').textContent='';$('#edh').textContent=o.l?'Revisar tradução':'Editar legenda';$('#edname').textContent=outName(o);$('#ed').classList.toggle('solo',!o.l);$('#ed').hidden=false;document.body.style.overflow='hidden';drawEd();$('#edclose').focus()}
-function closeEd(){$('#ed').hidden=true;document.body.style.overflow='';ed=null;renderOuts();updSub()}
+let ed=null,edPage=0,edQ='',undo=[],vsel=null,lastAct=-2;const PER=100;
+function openEd(o){ed=o;edPage=0;edQ='';undo=[];vsel=null;$('#edq').value='';$('#edsh').value='';$('#ednote').textContent='';$('#edh').textContent=t(o.l?'Revisar tradução':'Editar legenda');$('#edname').textContent=outName(o);$('#ed').classList.toggle('solo',!o.l);$('#ed').hidden=false;document.body.style.overflow='hidden';selRow(null);drawEd();$('#edclose').focus()}
+function closeEd(){closeVid();$('#ed').hidden=true;document.body.style.overflow='';ed=null;renderOuts();updSub()}
 function openEdit(f){let o=outs.find(x=>x.f===f&&!x.l);if(!o){o={id:++uid,f,l:null,items:f.doc.cues.map(c=>({c,s:c.s,e:c.e,tx:c.text}))};outs.push(o);renderOuts()}openEd(o)}
 const snap=()=>{undo.push(ed.items.map(it=>({...it})));if(undo.length>40)undo.shift()};
-const edNote=t=>{$('#ednote').textContent=t};
+const edNote=x=>{$('#ednote').textContent=x};
 function drawEd(focus,keep){
-  const q=edQ.toLowerCase(),I=ed.items;
+  const q=edQ.toLowerCase(),I=ed.items;if(vsel!=null&&vsel>=I.length)vsel=null;
   const R=I.map((_,i)=>i).filter(i=>!q||!I[i].tx||I[i].tx.toLowerCase().includes(q)||(I[i].c&&plain(I[i].c.text).toLowerCase().includes(q)));
   const pages=Math.max(1,Math.ceil(R.length/PER));if(focus!=null&&R.includes(focus))edPage=Math.floor(R.indexOf(focus)/PER);edPage=Math.max(0,Math.min(edPage,pages-1));
-  $('#edtb').innerHTML=R.slice(edPage*PER,edPage*PER+PER).map(i=>{const it=I[i];return`<tr><td class="n">${i+1}</td><td class="tmc"><div class="tmw"><input class="tm" data-i="${i}" data-k="s" value="${ts(it.s,',')}" aria-label="Início da fala ${i+1}"><input class="tm" data-i="${i}" data-k="e" value="${ts(it.e,',')}" aria-label="Fim da fala ${i+1}"></div></td><td class="orig">${it.c?esc(plain(it.c.text)):'<em>Fala nova</em>'}</td><td class="tx"><textarea data-i="${i}" rows="2" aria-label="Texto da fala ${i+1}">${esc(it.tx)}</textarea></td><td class="act"><button class="ib" type="button" data-add="${i}" title="Inserir fala depois" aria-label="Inserir fala depois da ${i+1}">+</button><button class="ib" type="button" data-del="${i}" title="Excluir fala" aria-label="Excluir fala ${i+1}">×</button></td></tr>`}).join('')||`<tr><td></td><td colspan="4" class="orig">Nenhuma fala com esse texto.</td></tr>`;
-  $('#edpg').textContent=`Página ${edPage+1} de ${pages} · ${q?fmtN(R.length)+' de ':''}${fmtN(I.length)} falas`;$('#edprev').disabled=edPage===0;$('#ednext').disabled=edPage>=pages-1;$('#edundo').disabled=!undo.length;
-  if(focus!=null){const t=$(`#edtb textarea[data-i="${focus}"]`);if(t)t.focus()}else if(!keep)$('#edbody').scrollTop=0;
+  $('#edtb').innerHTML=R.slice(edPage*PER,edPage*PER+PER).map(i=>{const it=I[i],n=i+1;return`<tr data-row="${i}"${i===vsel?' class="sel"':''}><td class="n"><span>${n}</span><button class="ib pl" type="button" data-play="${i}" aria-label="${esc(t('Tocar fala {n}',{n}))}">▶</button></td><td class="tmc"><div class="tmw"><input class="tm" data-i="${i}" data-k="s" value="${ts(it.s,',')}" aria-label="${esc(t('Início da fala {n}',{n}))}"><input class="tm" data-i="${i}" data-k="e" value="${ts(it.e,',')}" aria-label="${esc(t('Fim da fala {n}',{n}))}"></div></td><td class="orig">${it.c?esc(plain(it.c.text)):`<em>${esc(t('Fala nova'))}</em>`}</td><td class="tx"><textarea data-i="${i}" rows="2" aria-label="${esc(t('Texto da fala {n}',{n}))}">${esc(it.tx)}</textarea></td><td class="act"><button class="ib" type="button" data-add="${i}" title="${esc(t('Inserir fala depois'))}" aria-label="${esc(t('Inserir fala depois da {n}',{n}))}">+</button><button class="ib" type="button" data-del="${i}" title="${esc(t('Excluir fala'))}" aria-label="${esc(t('Excluir fala {n}',{n}))}">×</button></td></tr>`}).join('')||`<tr><td></td><td colspan="4" class="orig">${esc(t('Nenhuma fala com esse texto.'))}</td></tr>`;
+  $('#edpg').textContent=t('Página {p} de {t}',{p:edPage+1,t:pages})+' · '+(q?t('{a} de {b} falas',{a:fmtN(R.length),b:fmtN(I.length)}):t('{n} falas',{n:fmtN(I.length)}));$('#edprev').disabled=edPage===0;$('#ednext').disabled=edPage>=pages-1;$('#edundo').disabled=!undo.length;
+  if(focus!=null){const el=$(`#edtb textarea[data-i="${focus}"]`);if(el)el.focus()}else if(!keep)$('#edbody').scrollTop=0;
+  lastAct=-2;vtick();
 }
+
+/* ---------- vídeo no editor ---------- */
+const vid=$('#vid');let vurl=null,vraf=0;
+const fmtSec=ms=>(ms/1000).toLocaleString(LOC(),{maximumFractionDigits:2});
+function selRow(i){vsel=i;document.querySelectorAll('#edtb tr.sel').forEach(r=>r.classList.remove('sel'));
+  if(i!=null&&ed&&ed.items[i]){const r=$(`#edtb tr[data-row="${i}"]`);if(r)r.classList.add('sel');$('#vsel').textContent=t('Fala selecionada: {n}',{n:i+1})+' — '+(plain(ed.items[i].tx).replace(/\n/g,' ').slice(0,70)||'…')}
+  else $('#vsel').textContent=t('Clique numa fala da lista para selecionar.')}
+function closeVid(){cancelAnimationFrame(vraf);vid.pause();vid.removeAttribute('src');vid.load();if(vurl){URL.revokeObjectURL(vurl);vurl=null}$('#vpane').hidden=true;$('#ed').classList.remove('hasv')}
+function vtick(){
+  if(!ed||!vurl)return;
+  const ms=vid.currentTime*1000,I=ed.items,txt=[];let act=-1;
+  for(let i=0;i<I.length;i++){const it=I[i];if(ms>=it.s&&ms<it.e){if(act<0)act=i;const p=plain(it.tx);if(p)txt.push(p)}}
+  const sub=$('#vsub'),bar=$('#vbar');sub.textContent=txt.join('\n');sub.style.color=S.color||'#fff';
+  if(S.cover){const{h,b}=coverGeom();bar.style.height=h*100+'%';bar.style.bottom=b*100+'%';bar.style.background=S.covc==='semi'?'rgba(0,0,0,.62)':'#000';bar.hidden=act<0;sub.style.bottom=(b+h/2)*100+'%';sub.style.transform='translateY(50%)'}
+  else{bar.hidden=true;sub.style.bottom='7%';sub.style.transform='none'}
+  if(act!==lastAct){lastAct=act;document.querySelectorAll('#edtb tr.on').forEach(r=>r.classList.remove('on'));
+    if(act>=0){const follow=$('#vfollow').checked&&!vid.paused;let r=$(`#edtb tr[data-row="${act}"]`);
+      if(!r&&follow&&!edQ){edPage=Math.floor(act/PER);drawEd(null,true);r=$(`#edtb tr[data-row="${act}"]`)}
+      if(r){r.classList.add('on');if(follow)r.scrollIntoView({block:'nearest'})}}}
+}
+vid.addEventListener('loadedmetadata',()=>{if(vid.videoWidth)$('#vbox').style.aspectRatio=vid.videoWidth+'/'+vid.videoHeight;vtick()});
+vid.addEventListener('error',()=>{if(vurl)edNote(t('Este navegador não conseguiu abrir o vídeo. Tente um arquivo MP4 ou WebM (MKV costuma abrir no Chrome).'))});
+['timeupdate','seeked','pause'].forEach(ev=>vid.addEventListener(ev,vtick));
+vid.addEventListener('play',()=>{cancelAnimationFrame(vraf);const loop=()=>{vtick();if(!vid.paused&&!vid.ended)vraf=requestAnimationFrame(loop)};loop()});
+$('#vopen').onclick=()=>$('#vfi').click();
+$('#vfi').onchange=()=>{const f=$('#vfi').files[0];$('#vfi').value='';if(!f||!ed)return;if(vurl)URL.revokeObjectURL(vurl);vurl=URL.createObjectURL(f);vid.src=vurl;$('#vpane').hidden=false;$('#ed').classList.add('hasv');selRow(vsel);lastAct=-2;edNote(t('Vídeo aberto: {f}',{f:f.name}))};
+$('#vclose').onclick=()=>{closeVid();edNote('')};
+const needSel=()=>{if(vsel==null||!ed.items[vsel]){edNote(t('Selecione uma fala na lista primeiro.'));return false}return true};
+$('#vstart').onclick=()=>{if(!ed||!needSel())return;const it=ed.items[vsel],ms=Math.round(vid.currentTime*1000);snap();it.s=ms;if(it.e<=ms)it.e=ms+1500;drawEd(null,true);edNote(t('Início da fala {n} ajustado.',{n:vsel+1}))};
+$('#vend').onclick=()=>{if(!ed||!needSel())return;const it=ed.items[vsel],ms=Math.round(vid.currentTime*1000);if(ms<=it.s)return edNote(t('O fim precisa ser depois do início.'));snap();it.e=ms;drawEd(null,true);edNote(t('Fim da fala {n} ajustado.',{n:vsel+1}))};
+$('#vsync').onclick=()=>{if(!ed||!needSel())return;const d=Math.round(vid.currentTime*1000)-ed.items[vsel].s;if(!d)return;snap();ed.items.forEach(it=>{it.s=Math.max(0,it.s+d);it.e=Math.max(0,it.e+d)});drawEd(null,true);edNote(t('Todas as falas foram movidas {s} s.',{s:(d>0?'+':'−')+fmtSec(Math.abs(d))}))};
+$('#edtb').addEventListener('focusin',e=>{const r=e.target.closest('tr[data-row]');if(r&&+r.dataset.row!==vsel)selRow(+r.dataset.row)});
+$('#edtb').addEventListener('click',e=>{const r=e.target.closest('tr[data-row]');if(r&&!e.target.closest('[data-add],[data-del]'))selRow(+r.dataset.row);const p=e.target.closest('[data-play]');if(p&&vurl){const i=+p.dataset.play;vid.currentTime=Math.max(0,(ed.items[i].s-300)/1000);vid.play().catch(()=>{})}});
 
 /* ---------- eventos ---------- */
 const SAMPLE=`1
@@ -693,7 +841,7 @@ const fi=$('#fi'),drop=$('#drop');
 $('#pick').onclick=e=>{e.stopPropagation();fi.click()};
 drop.onclick=e=>{if(!e.target.closest('button'))fi.click()};
 let editNext=false;
-fi.onchange=async()=>{const l=[...fi.files];fi.value='';if(!l.length)return;const a=await addFiles(l);if(editNext){editNext=false;const f=a.find(x=>!x.err);if(f)openEdit(f);else say('Não encontrei falas nesse arquivo.',1)}};
+fi.onchange=async()=>{const l=[...fi.files];fi.value='';if(!l.length)return;const a=await addFiles(l);if(editNext){editNext=false;const f=a.find(x=>!x.err);if(f)openEdit(f);else say(t('Não encontrei falas nesse arquivo.'),1)}};
 fi.addEventListener('cancel',()=>{editNext=false});
 $('#edopen').onclick=()=>{editNext=true;fi.click()};
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
@@ -723,13 +871,13 @@ $('#edtb').addEventListener('input',e=>{const t=e.target;if(t.tagName==='TEXTARE
 $('#edtb').addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('tm')||!ed)return;const it=ed.items[+t.dataset.i],k=t.dataset.k,v=ptime(t.value);
   if(v===null){t.classList.add('bad');t.value=ts(it[k],',');setTimeout(()=>t.classList.remove('bad'),1200)}else{it[k]=v;t.value=ts(v,',')}});
 $('#edtb').addEventListener('click',e=>{if(!ed)return;const a=e.target.closest('[data-add]'),d=e.target.closest('[data-del]'),I=ed.items;
-  if(a){const i=+a.dataset.add,p=I[i],n=I[i+1],s=p.e+80,end=n&&n.s-80>=s+500?Math.min(s+2500,n.s-80):s+2000;snap();I.splice(i+1,0,{c:null,s,e:end,tx:''});drawEd(i+1);edNote(`Fala ${i+2} incluída.`)}
-  if(d){if(I.length<2)return edNote('A legenda precisa ter pelo menos uma fala.');const i=+d.dataset.del;snap();I.splice(i,1);drawEd(null,true);edNote(`Fala ${i+1} excluída. Use “Desfazer” se foi sem querer.`)}});
+  if(a){const i=+a.dataset.add,p=I[i],n=I[i+1],s=p.e+80,end=n&&n.s-80>=s+500?Math.min(s+2500,n.s-80):s+2000;snap();I.splice(i+1,0,{c:null,s,e:end,tx:''});drawEd(i+1);edNote(t('Fala {n} incluída.',{n:i+2}))}
+  if(d){if(I.length<2)return edNote(t('A legenda precisa ter pelo menos uma fala.'));const i=+d.dataset.del;snap();I.splice(i,1);if(vsel!=null)selRow(null);drawEd(null,true);edNote(t('Fala {n} excluída. Use “Desfazer” se foi sem querer.',{n:i+1}))}});
 $('#edshb').onclick=()=>{if(!ed)return;const inp=$('#edsh'),v=parseFloat(inp.value.replace(',','.').replace(/[^\d.+-]/g,''));
-  if(!isFinite(v)||!v){inp.classList.add('bad');setTimeout(()=>inp.classList.remove('bad'),1200);return edNote('Digite os segundos: +1,5 atrasa a legenda, -0,8 adianta.')}
-  snap();const dd=Math.round(v*1000);ed.items.forEach(it=>{it.s=Math.max(0,it.s+dd);it.e=Math.max(0,it.e+dd)});inp.value='';drawEd(null,true);edNote(`Todas as falas foram ${v>0?'atrasadas':'adiantadas'} em ${String(Math.abs(v)).replace('.',',')} s.`)};
+  if(!isFinite(v)||!v){inp.classList.add('bad');setTimeout(()=>inp.classList.remove('bad'),1200);return edNote(t('Digite os segundos: +1,5 atrasa a legenda, -0,8 adianta.'))}
+  snap();const dd=Math.round(v*1000);ed.items.forEach(it=>{it.s=Math.max(0,it.s+dd);it.e=Math.max(0,it.e+dd)});inp.value='';drawEd(null,true);edNote(t(v>0?'Todas as falas foram atrasadas em {s} s.':'Todas as falas foram adiantadas em {s} s.',{s:fmtSec(Math.abs(v)*1000)}))};
 $('#edsh').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#edshb').click()}};
-$('#edundo').onclick=()=>{if(!ed||!undo.length)return;ed.items=undo.pop();drawEd(null,true);edNote('Desfeito.')};
+$('#edundo').onclick=()=>{if(!ed||!undo.length)return;ed.items=undo.pop();drawEd(null,true);edNote(t('Desfeito.'))};
 let qT;$('#edq').oninput=e=>{clearTimeout(qT);qT=setTimeout(()=>{edQ=e.target.value.trim();edPage=0;drawEd()},180)};
 $('#edprev').onclick=()=>{edPage--;drawEd()};$('#ednext').onclick=()=>{edPage++;drawEd()};
 $('#edclose').onclick=closeEd;$('#eddl').onclick=()=>ed&&saveOne(ed);
@@ -748,20 +896,44 @@ let gv=0,gN=0;
 async function renderGive(){
   const has=!!PIX.key,n=++gN;$('#tk-ok').hidden=!has;$('#tk-wait').hidden=has;
   if(PIX.intl&&/^https:\/\//.test(PIX.intl)){$('#intl').hidden=false;$('#intl a').href=PIX.intl}
-  $('#tk-val').textContent=gv?`R$ ${gv.toFixed(2).replace('.',',')}`:'Valor livre';
-  if(!has)return;
+  $('#tk-val').textContent=gv?`R$ ${gv.toFixed(2).replace('.',',')}`:t('Valor livre');$('#pixcopy').textContent=t('Copiar código Pix');
+  if(!has){$('#qr').innerHTML=`<span class="qrph">${esc(t('QR Code do Pix'))}</span>`;return}
   const code=pixCode(gv);$('#pixcode').value=code;$('#pixkey').textContent=PIX.key;
   try{const qrcode=await loadQr();if(n!==gN)return;const q=qrcode(0,'M');q.addData(code);q.make();const m=q.getModuleCount();let d='';for(let r=0;r<m;r++)for(let c=0;c<m;c++)if(q.isDark(r,c))d+=`M${c} ${r}h1v1h-1z`;
-    $('#qr').innerHTML=`<svg viewBox="-3 -3 ${m+6} ${m+6}" role="img" aria-label="QR Code do Pix" shape-rendering="crispEdges"><rect x="-3" y="-3" width="${m+6}" height="${m+6}" fill="#fff"/><path d="${d}" fill="#111"/></svg>`}
-  catch(e){$('#qr').innerHTML='<span class="qrph">Use o código Pix copia e cola ao lado.</span>'}
+    $('#qr').innerHTML=`<svg viewBox="-3 -3 ${m+6} ${m+6}" role="img" aria-label="${esc(t('QR Code do Pix'))}" shape-rendering="crispEdges"><rect x="-3" y="-3" width="${m+6}" height="${m+6}" fill="#fff"/><path d="${d}" fill="#111"/></svg>`}
+  catch(e){$('#qr').innerHTML=`<span class="qrph">${esc(t('Use o código Pix copia e cola ao lado.'))}</span>`}
 }
 function markVals(other){document.querySelectorAll('#vals [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(!other&&+b.dataset.v===gv)));$('#voth').classList.toggle('on',!!other&&gv>0)}
 $('#vals').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;gv=+b.dataset.v;$('#vother').value='';markVals(false);renderGive()};
 $('#vother').oninput=e=>{const raw=e.target.value.trim(),v=parseFloat(raw.includes(',')?raw.replace(/\./g,'').replace(',','.'):raw);gv=isFinite(v)&&v>=1?Math.round(v*100)/100:0;markVals(true);if(!gv)markVals(false);renderGive()};
-$('#pixcopy').onclick=async()=>{const b=$('#pixcopy'),t=$('#pixcode');try{await navigator.clipboard.writeText(t.value);b.textContent='Código copiado!'}catch(e){t.focus();t.select();b.textContent='Código selecionado: copie com Ctrl+C'}setTimeout(()=>{b.textContent='Copiar código Pix'},2200)};
+$('#pixcopy').onclick=async()=>{const b=$('#pixcopy'),ta=$('#pixcode');try{await navigator.clipboard.writeText(ta.value);b.textContent=t('Código copiado!')}catch(e){ta.focus();ta.select();b.textContent=t('Código selecionado: copie com Ctrl+C')}setTimeout(()=>{b.textContent=t('Copiar código Pix')},2200)};
+
+/* ---------- cor e faixa ---------- */
+function renderLook(){const bs=[...document.querySelectorAll('#sws [data-c]')];bs.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.c===S.color)));const cust=!!S.color&&!bs.some(b=>b.dataset.c===S.color);$('#swc').classList.toggle('on',cust);if(cust)$('#colp').value=S.color;
+  $('#cov').checked=!!S.cover;$('#covopts').hidden=!S.cover;$('#fmt').disabled=!!S.cover;
+  document.querySelectorAll('[name=covh]').forEach(r=>{r.checked=+r.value===+S.covh});document.querySelectorAll('[name=covc]').forEach(r=>{r.checked=r.value===S.covc})}
+$('#sws').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;S.color=b.dataset.c;persist();renderLook();vtick()};
+$('#colp').oninput=e=>{S.color=e.target.value;persist();renderLook();vtick()};
+$('#cov').onchange=e=>{S.cover=e.target.checked;persist();renderLook();renderOuts();vtick()};
+document.querySelectorAll('[name=covh]').forEach(r=>{r.onchange=()=>{S.covh=+r.value;persist();vtick()}});
+document.querySelectorAll('[name=covc]').forEach(r=>{r.onchange=()=>{S.covc=r.value;persist();vtick()}});
+
+/* ---------- idioma do site ---------- */
+const ORIG=new WeakMap(),AORIG=new WeakMap(),ATTRS=['placeholder','aria-label','title','data-l'];
+function applyI18n(){
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{const p=n.parentElement;return!p||p.closest('script,style,[data-dyn]')?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT}});
+  for(let n=w.nextNode();n;n=w.nextNode()){if(!ORIG.has(n))ORIG.set(n,n.nodeValue);const o=ORIG.get(n),k=o.replace(/\s+/g,' ').trim();if(!k)continue;const tr=UI==='pt'?null:DICT[UI][k];if(tr==null){n.nodeValue=o;continue}const m=o.match(/^(\s*)[\s\S]*?(\s*)$/);n.nodeValue=m[1]+tr+m[2]}
+  document.querySelectorAll(ATTRS.map(a=>'['+a+']').join(',')).forEach(el=>{if(el.closest('[data-dyn]'))return;let a=AORIG.get(el);if(!a){a={};for(const k of ATTRS)if(el.hasAttribute(k))a[k]=el.getAttribute(k);AORIG.set(el,a)}for(const k in a)el.setAttribute(k,UI==='pt'?a[k]:(DICT[UI][a[k]]??a[k]))});
+  document.documentElement.lang=UI==='pt'?'pt-BR':UI;document.title=t('Tradutor de legendas');
+  document.querySelectorAll('.crit text[data-mx]').forEach(x=>{x.removeAttribute('textLength');x.removeAttribute('lengthAdjust');try{const mx=+x.dataset.mx;if(x.getComputedTextLength()>mx){x.setAttribute('textLength',mx);x.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(e){}});
+}
+function setUI(l){const ch=l!==UI;UI=l;S.ui=l;persist();if(ch)say('');rebuildLangs();fillSrc();applyI18n();renderFiles();renderChips();renderOuts();renderGive();
+  document.querySelectorAll('[data-ui]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ui===UI)));
+  if(ed){$('#edh').textContent=t(ed.l?'Revisar tradução':'Editar legenda');drawEd(null,true);selRow(vsel)}}
+document.querySelectorAll('[data-ui]').forEach(b=>{b.onclick=()=>setUI(b.dataset.ui)});
 
 if(!S.targets.length)S.targets=['pt'];
-renderFiles();renderChips();renderEngine();renderOuts();showSub();renderGive();
+renderEngine();showSub();renderLook();setUI(UI);
 }
 </script>
 </body>
