@@ -121,8 +121,8 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
       <div class="fld"><span class="lbl" id="md-l">Texto da legenda</span>
         <div class="seg" role="radiogroup" aria-labelledby="md-l"><label><input type="radio" name="mode" value="tr"><span>Só a tradução</span></label><label><input type="radio" name="mode" value="bi"><span>Tradução + original</span></label></div>
       </div>
-      <div class="fld"><span class="lbl" id="en-l">Tradução por</span>
-        <div class="seg" role="radiogroup" aria-labelledby="en-l"><label><input type="radio" name="eng" value="google" id="eg"><span>Google Tradutor</span></label><label><input type="radio" name="eng" value="claude" id="ec"><span>Claude (IA)</span></label></div>
+      <div class="fld" hidden><span class="lbl" id="en-l">Tradução por</span>
+        <div class="seg" role="radiogroup" aria-labelledby="en-l"><label><input type="radio" name="eng" value="google" id="eg"><span>Tradutor automático</span></label><label><input type="radio" name="eng" value="claude" id="ec"><span>Claude (IA)</span></label></div>
         <p class="note" id="enote">Preparando…</p>
         <label class="fld" id="tierf" hidden><span class="lbl">Qualidade</span><select id="tier"><option value="quick">Rápida</option><option value="default">Caprichada (mais lenta)</option></select></label>
       </div>
@@ -285,13 +285,13 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
 <section class="band" id="duvidas"><div class="wrap faq">
   <div class="sec-h"><h2>Dúvidas</h2><p>O que costuma aparecer na hora de traduzir legenda.</p></div>
   <div>
-    <details><summary>Quanto custa?</summary><p>Nada. Com o Google Tradutor a tradução é gratuita. Quando a página está aberta dentro do Claude, a tradução é feita pelo Claude e conta no limite de uso da sua conta. Se o site te ajudou, dá para <a href="#apoie">apoiar com um Pix de qualquer valor</a>.</p></details>
+    <details><summary>Quanto custa?</summary><p>Nada. O site é gratuito, sem anúncios e sem cadastro. Se ele te ajudou, dá para <a href="#apoie">apoiar com um Pix de qualquer valor</a>.</p></details>
     <details><summary>Posso só editar ou sincronizar uma legenda?</summary><p>Pode. Em <a href="#editor">Editor de legendas</a>, abra o arquivo, corrija texto e tempos, mova todas as falas de uma vez se a legenda estiver adiantada ou atrasada e baixe no formato que quiser.</p></details>
-    <details><summary>Meus arquivos ficam guardados em algum lugar?</summary><p>Não. O arquivo é lido no seu próprio navegador e só o texto das falas vai para o serviço de tradução escolhido. Nada é salvo em servidor.</p></details>
+    <details><summary>Meus arquivos ficam guardados em algum lugar?</summary><p>Não. O arquivo é lido no seu próprio navegador e só o texto das falas vai para o serviço de tradução. Nada é salvo em servidor.</p></details>
     <details><summary>Os tempos da legenda mudam?</summary><p>Não. Só o texto é traduzido. Tempos, numeração, estilos do ASS e tags como {\an8} ficam como estavam. No editor você pode ajustar tempo e texto de cada fala.</p></details>
     <details><summary>Apareceram letras estranhas (Ã§, Ã£, &#xFFFD;)</summary><p>O site tenta ler o arquivo em UTF-8 e, se não der, lê como ANSI (Windows-1252), que é comum em legendas antigas em português e espanhol. A legenda traduzida sempre sai em UTF-8.</p></details>
     <details><summary>Dá para traduzir para vários idiomas de uma vez?</summary><p>Sim. Adicione quantos idiomas quiser em “Traduzir para”. Cada arquivo sai uma vez por idioma, com o código no nome, como filme.pt-BR.srt.</p></details>
-    <details><summary>Tem limite de tamanho?</summary><p>Não há limite fixo. Um filme tem por volta de 1.500 falas e leva menos de um minuto. Se o Google pausar por excesso de pedidos, espere alguns minutos e tente de novo.</p></details>
+    <details><summary>Tem limite de tamanho?</summary><p>Não há limite fixo. Um filme tem por volta de 1.500 falas e leva menos de um minuto. Se o tradutor pausar por excesso de pedidos, espere alguns minutos e tente de novo.</p></details>
     <details><summary>Meu arquivo .stl não abriu</summary><p>O site aceita o STL em texto (Spruce). O EBU STL, usado em TV e gravado em formato binário, não é aceito.</p></details>
   </div>
 </div></section>
@@ -543,7 +543,7 @@ async function translate(arr,sl,tl,onP,ctl){
   try{await Promise.all(Array.from({length:Math.min(G?3:2,chunks.length)},worker))}catch(e){ctl.abort();throw e}
   return out;
 }
-const ERR={rate:'O Google pausou as traduções por excesso de pedidos. Espere alguns minutos e tente de novo.',net:'Sem conexão com o serviço de tradução. Verifique a internet e tente de novo.',http:'O serviço de tradução recusou o pedido. Tente de novo em instantes.',count:'A tradução voltou incompleta. Tente de novo.',not_granted:'O uso do Claude não foi permitido nesta página.',sampling_disabled:'O Claude não está disponível para esta conta.',rate_limited:'Limite de uso do Claude atingido por agora. Tente mais tarde.',session_expired:'Sua sessão do Claude expirou. Entre de novo e tente outra vez.',refused:'O Claude recusou traduzir parte deste texto.'};
+const ERR={rate:'O tradutor pausou por excesso de pedidos. Espere alguns minutos e tente de novo.',net:'Sem conexão com o serviço de tradução. Verifique a internet e tente de novo.',http:'O serviço de tradução recusou o pedido. Tente de novo em instantes.',count:'A tradução voltou incompleta. Tente de novo.',not_granted:'O uso do Claude não foi permitido nesta página.',sampling_disabled:'O Claude não está disponível para esta conta.',rate_limited:'Limite de uso do Claude atingido por agora. Tente mais tarde.',session_expired:'Sua sessão do Claude expirou. Entre de novo e tente outra vez.',refused:'O Claude recusou traduzir parte deste texto.'};
 
 /* ---------- estado e interface ---------- */
 let files=[],outs=[],uid=0,ctl=null;
@@ -572,7 +572,7 @@ function renderEngine(){
   const g=$('#eg'),c=$('#ec');g.disabled=!canGoogle;c.disabled=!claudeFn;
   if((S.engine==='google'&&!canGoogle)||(S.engine==='claude'&&!claudeFn)||!S.engine)S.engine=canGoogle?'google':claudeFn?'claude':'';
   g.checked=S.engine==='google';c.checked=S.engine==='claude';$('#tierf').hidden=S.engine!=='claude';$('#tier').value=S.tier;
-  $('#enote').textContent=S.engine==='google'?'Grátis, feita direto do seu navegador.':S.engine==='claude'?'Tradução mais natural. Usa o limite de uso da sua conta do Claude; o Google Tradutor não funciona dentro do Claude.':claudeTried?'Nenhum serviço de tradução disponível nesta visualização.':'Preparando…';
+  $('#enote').textContent=S.engine==='google'?'Grátis, feita direto do seu navegador.':S.engine==='claude'?'Tradução mais natural. Usa o limite de uso da sua conta do Claude; ':claudeTried?'Nenhum serviço de tradução disponível nesta visualização.':'Preparando…';
 }
 function renderOuts(){
   $('#results').hidden=!outs.length;
