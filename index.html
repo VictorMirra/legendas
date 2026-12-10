@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tradutor de legendas</title>
+<meta name="claude:search" content="Site para traduzir e editar arquivos de legenda (SRT, VTT, ASS, SSA, SBV, SUB e STL) em mais de 130 idiomas. A pessoa envia os arquivos, escolhe idiomas e formato, revisa ou edita falas e tempos num editor e baixa as legendas. Tem uma seção para apoiar o site com Pix de qualquer valor, com QR Code. Visual escuro de sala de cinema, com a área de envio desenhada como uma tela e a legenda em amarelo. Semelhante a um tradutor e editor de legendas online.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de cinema, direto e prático; a ferramenta vem primeiro.
+   IDEA: a tela de projeção com a linha de legenda embaixo.
+   PICTURE: a área de envio é a própria tela, com a fala amarela trocando de idioma.
+   COLOUR and TYPE: preto de sala, vermelho de poltrona, amarelo de legenda; Archivo condensada nos títulos.
+   LAYOUT: tela e painel lado a lado acima de 900px; seções do site abaixo; tudo empilha no celular. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f3f0,#0f0f11);--ink:light-dark(#151517,#ececef);--mut:light-dark(#56565d,#a3a3ab);--line:light-dark(#d9d8d2,#2a2a2f);--card:light-dark(#fff,#17171a);--red:#c8102e;--redh:#e0213f;--sub:#ffe04a;--n0:#09090b;--n1:#131316;--n2:#1d1d22;--nl:#2f2f36;--nt:#f2f2f4;--nm:#a9a9b2}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:78%;font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--nl);background:var(--n2);color:var(--nt);font-weight:600;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:#5a5a64}.btn.red{background:var(--red);border-color:var(--red);color:#fff}.btn.red:hover{background:var(--redh)}
+.btn:disabled{opacity:.45;cursor:not-allowed}:focus-visible{outline:3px solid var(--sub);outline-offset:2px}
+.fname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.fmeta{color:var(--nm);font-size:14px}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--n0);color:var(--nt);padding:0 max(5vw,16px);border-bottom:1px solid var(--n2);z-index:20}
+@media(min-width:900px){.top{position:sticky;top:0}}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:6px 24px;flex-wrap:wrap;min-height:64px;padding:6px 0}
+.logo{display:flex;gap:10px;align-items:center;font-weight:800;font-stretch:78%;font-size:21px;text-decoration:none}
+.links{display:flex;gap:2px;flex-wrap:wrap}
+.links a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:8px;text-decoration:none;color:var(--nm);font-size:15px}
+.links a:hover{color:var(--nt);background:var(--n2)}
+.links a.give-l{background:var(--red);color:#fff;font-weight:700;margin-left:6px}.links a.give-l:hover{background:var(--redh)}
+</style>
+<header class="top"><div class="wrap nav">
+  <a class="logo" href="#traduzir"><svg width="32" height="26" viewBox="0 0 32 26" aria-hidden="true"><rect x="1" y="1" width="30" height="24" rx="5" fill="#1d1d22" stroke="#3c3c45"/><rect x="6" y="15" width="20" height="3.2" rx="1.6" fill="#ffe04a"/><rect x="10" y="19.6" width="12" height="2.6" rx="1.3" fill="#c8102e"/></svg>Tradutor de Legendas</a>
+  <nav class="links" aria-label="Seções"><a href="#editor">Editor</a><a href="#como">Como funciona</a><a href="#formatos">Formatos</a><a href="#duvidas">Dúvidas</a><a class="give-l" href="#apoie">Apoie</a></nav>
+</div></header>
+
+<style>
+.hero{background:var(--n0);color:var(--nt);padding-top:clamp(24px,3vw,44px)}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:12px 40px;align-items:end;margin-bottom:26px}
+@media(max-width:900px){.intro{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(32px,4.4vw,50px);max-width:20ch}
+.lede{color:var(--nm);font-size:17px;max-width:64ch;margin:0}
+.app{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}}
+.screen{position:relative;display:grid;grid-template-rows:1fr auto;min-height:clamp(310px,34vw,430px);padding:36px 18px 34px;border-radius:16px;overflow:hidden;cursor:pointer;background:radial-gradient(110% 85% at 50% 36%,#2c2c34 0%,#17171b 52%,#0a0a0c 100%);border:1px solid var(--nl);box-shadow:0 34px 60px -34px #000,inset 0 0 0 1px #ffffff0a}
+.screen::before,.screen::after{content:"";position:absolute;left:0;right:0;height:22px;background:#040405}
+.screen::before{top:0}.screen::after{bottom:0}
+.screen.over{border-color:var(--sub);box-shadow:0 0 0 3px #ffe04a66}
+.cta{display:grid;justify-items:center;align-content:center;gap:10px;text-align:center}
+.cta p{margin:0;color:var(--nm)}.cta .fmts{font-size:13px;color:#8d8d96}
+.beam{opacity:.9}
+.subline{align-self:end;justify-self:center;max-width:92%;margin-top:14px;text-align:center;font-weight:650;font-size:clamp(18px,2.2vw,25px);line-height:1.25;color:var(--sub);text-shadow:0 0 2px #000,0 2px 1px #000,0 -1px 1px #000,1px 0 1px #000,-1px 0 1px #000;white-space:pre-line;transition:opacity .35s}
+.subline.fade{opacity:0}
+.files{margin-top:14px;border:1px solid var(--nl);border-radius:14px;background:var(--n1);overflow:hidden}
+.btn.sm{min-height:40px;padding:0 12px;font-size:15px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) auto auto 44px;gap:12px;align-items:center;padding:8px 6px 8px 14px;border-top:1px solid var(--nl)}
+.frow:first-child{border-top:0}.bad{color:#ff8fa0}
+.badge{font-size:13px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--n2);border:1px solid var(--nl)}
+.x{width:44px;height:44px;border:0;background:none;color:var(--nm);border-radius:8px;cursor:pointer;font-size:24px;line-height:1}.x:hover{background:var(--n2);color:var(--nt)}
+.empty,.ftot{padding:10px 14px;color:var(--nm);display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.ftot{border-top:1px solid var(--nl);font-size:14px}
+.link{background:none;border:0;padding:0;color:var(--sub);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:44px}
+</style>
+<section class="hero band" id="traduzir"><div class="wrap">
+  <div class="intro"><h1>Traduza legendas para qualquer idioma</h1>
+  <p class="lede">Envie arquivos SRT, VTT, ASS, SSA, SBV, SUB ou STL, escolha um ou mais idiomas e baixe a legenda pronta. Os tempos, o itálico e as tags de posição continuam no lugar.</p></div>
+  <div class="app">
+    <div>
+      <div class="screen" id="drop">
+        <div class="cta">
+          <svg class="beam" width="58" height="46" viewBox="0 0 58 46" aria-hidden="true"><path d="M29 30V6m0 0-9 9m9-9 9 9" fill="none" stroke="#ffe04a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 26v10a5 5 0 0 0 5 5h36a5 5 0 0 0 5-5V26" fill="none" stroke="#f2f2f4" stroke-width="3" stroke-linecap="round"/></svg>
+          <p>Arraste os arquivos de legenda para esta tela</p>
+          <button class="btn red" type="button" id="pick">Escolher arquivos</button>
+          <span class="fmts">SRT · VTT · ASS · SSA · SBV · SUB · STL</span>
+        </div>
+        <div class="subline" id="subline" dir="auto" aria-hidden="true">Solte sua legenda aqui</div>
+        <input type="file" id="fi" multiple accept=".srt,.vtt,.ass,.ssa,.sbv,.sub,.stl,.txt" hidden>
+      </div>
+      <div class="files" id="files" aria-live="polite"></div>
+    </div>
+
+    <style>
+    .panel{background:var(--n1);border:1px solid var(--nl);border-radius:16px;padding:18px;display:grid;gap:16px}
+    .fld{display:grid;gap:6px}.lbl{font-size:14px;color:var(--nm);font-weight:600}
+    .panel select,.inp{width:100%;min-height:44px;font-size:16px;background:var(--n0);border:1px solid var(--nl);border-radius:10px;padding:0 12px;color:var(--nt)}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{display:inline-flex;align-items:center;gap:2px;min-height:40px;padding:0 0 0 12px;border-radius:99px;background:#2b1117;border:1px solid #5c1b28;color:#ffdbe1;font-size:15px}
+    .chip button{width:40px;height:40px;border:0;background:none;color:inherit;cursor:pointer;border-radius:99px;font-size:19px;line-height:1}
+    .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--n0);border:1px solid var(--nl);border-radius:10px;padding:3px;gap:3px}
+    .seg label{position:relative;display:block}.seg input{position:absolute;opacity:0;inset:0;margin:0}
+    .seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:4px 8px;border-radius:8px;font-size:15px;font-weight:600;color:var(--nm);cursor:pointer;line-height:1.2}
+    .seg input:checked+span{background:var(--n2);color:var(--nt);box-shadow:inset 0 0 0 1px #4a4a54}
+    .seg input:focus-visible+span{outline:3px solid var(--sub)}.seg input:disabled+span{opacity:.38;cursor:not-allowed}
+    .note{font-size:14px;color:var(--nm);margin:0}
+    .go{width:100%;min-height:54px;font-size:18px}
+    .prog{display:grid;gap:8px}
+    .bar{height:8px;border-radius:99px;background:var(--n0);border:1px solid var(--nl);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--sub);transition:width .3s}
+    .prow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--nm)}
+    .msg{margin:0;font-size:15px;min-height:1.4em}.msg.err{color:#ff8fa0}
+    </style>
+    <form class="panel" id="panel" novalidate>
+      <label class="fld"><span class="lbl">Idioma do arquivo</span><select id="src"></select></label>
+      <div class="fld"><span class="lbl" id="tl-l">Traduzir para</span>
+        <div class="chips" id="chips" aria-labelledby="tl-l"></div>
+        <select id="add" aria-label="Adicionar idioma de destino"></select>
+      </div>
+      <label class="fld"><span class="lbl">Formato de saída</span>
+        <select id="fmt"><option value="same">Mesmo formato do arquivo</option><option value="srt">SRT (SubRip)</option><option value="vtt">VTT (WebVTT)</option><option value="ass">ASS (Advanced SubStation)</option><option value="sbv">SBV (YouTube)</option><option value="sub">SUB (SubViewer)</option><option value="stl">STL (Spruce)</option></select>
+      </label>
+      <div class="fld"><span class="lbl" id="md-l">Texto da legenda</span>
+        <div class="seg" role="radiogroup" aria-labelledby="md-l"><label><input type="radio" name="mode" value="tr"><span>Só a tradução</span></label><label><input type="radio" name="mode" value="bi"><span>Tradução + original</span></label></div>
+      </div>
+      <div class="fld"><span class="lbl" id="en-l">Tradução por</span>
+        <div class="seg" role="radiogroup" aria-labelledby="en-l"><label><input type="radio" name="eng" value="google" id="eg"><span>Google Tradutor</span></label><label><input type="radio" name="eng" value="claude" id="ec"><span>Claude (IA)</span></label></div>
+        <p class="note" id="enote">Preparando…</p>
+        <label class="fld" id="tierf" hidden><span class="lbl">Qualidade</span><select id="tier"><option value="quick">Rápida</option><option value="default">Caprichada (mais lenta)</option></select></label>
+      </div>
+      <button class="btn red go" type="submit" id="go">Traduzir</button>
+      <div class="prog" id="prog" hidden>
+        <div class="bar"><i id="bari"></i></div>
+        <div class="prow"><span id="ptxt">0 falas</span><button class="btn" type="button" id="stop">Parar</button></div>
+      </div>
+      <p class="msg" id="msg" role="status"></p>
+    </form>
+  </div>
+
+  <style>
+  .results{margin-top:30px}
+  .rhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+  .rhead h2{font-size:clamp(26px,3vw,34px)}
+  .rlist{display:grid;gap:10px;margin-top:14px}
+  .rrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;background:var(--n1);border:1px solid var(--nl);border-radius:14px;padding:12px 12px 12px 16px}
+  .racts{display:flex;gap:8px;flex-wrap:wrap}
+  .nudge{margin:16px 0 0;color:var(--nm)}.nudge a{color:var(--sub);font-weight:600}
+  @media(max-width:640px){.rrow{grid-template-columns:minmax(0,1fr)}.racts .btn{flex:1}}
+  </style>
+  <div class="results" id="results" hidden>
+    <div class="rhead"><h2>Prontas para baixar</h2><button class="btn" type="button" id="dlall">Baixar tudo (.zip)</button></div>
+    <div class="rlist" id="rlist"></div>
+    <p class="nudge">A legenda te ajudou? <a href="#apoie">Apoie o site com um Pix de qualquer valor</a>.</p>
+  </div>
+</div></section>
+
+<style>
+.give{background:var(--red);color:#fff}
+.give .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px 56px;align-items:center}
+@media(max-width:880px){.give .wrap{grid-template-columns:minmax(0,1fr)}}
+.give h2{font-size:clamp(32px,4.2vw,50px)}
+.give .lead{font-size:17px;max-width:54ch;color:#ffe4e8;margin:14px 0 0}
+.vals{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.val,.oth{min-height:44px;border-radius:99px;border:1.5px solid #ffffff8c;background:none;color:#fff;font-weight:700;font-size:16px}
+.val{padding:0 16px;cursor:pointer}.val:hover{border-color:#fff}
+.val[aria-pressed=true],.oth.on{background:#fff;color:var(--red);border-color:#fff}
+.oth{display:inline-flex;align-items:center;gap:2px;padding:0 4px 0 16px}
+.oth input{width:7em;min-height:40px;border:0;background:none;color:inherit;font:inherit;padding:0 8px}
+.oth input::placeholder{color:inherit;opacity:.75}
+.how{margin:16px 0 0;color:#ffe4e8;font-size:15px}.how a{color:#fff;font-weight:700}
+.ticket{position:relative;background:#fff;color:#151517;border-radius:18px;padding:24px 28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 24px;align-items:center;box-shadow:0 34px 50px -30px #3d000c;--m:radial-gradient(circle 15px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 15px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;-webkit-mask:var(--m);mask:var(--m)}
+@media(max-width:560px){.ticket{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+.qr{width:184px;aspect-ratio:1;display:grid;place-items:center;border-radius:12px;background:#fff;border:1px solid #e4e4e0;overflow:hidden}.qr svg{width:100%;height:100%;display:block}
+.qrph{font-size:14px;color:#6b6b72;text-align:center;padding:16px}
+.tk-l{font-size:14px;color:#6b6b72;font-weight:600}
+.tk-v{font-stretch:78%;font-weight:800;font-size:clamp(30px,3.4vw,40px);line-height:1.05;margin:2px 0 8px;color:var(--red);white-space:nowrap}
+.tk-k{font-size:14px;color:#3d3d44;overflow-wrap:anywhere;margin:0 0 10px}
+.ticket textarea{width:100%;height:64px;resize:none;font:13px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#3d3d44;background:#f4f4f1;border:1px solid #e4e4e0;border-radius:8px;padding:8px;overflow-wrap:anywhere}
+.ticket .btn{width:100%;margin-top:8px}
+.tk-foot{grid-column:1/-1;width:100%;border-top:2px dashed #e1e1dc;padding-top:14px;font-size:14px;color:#56565d;margin:0}
+</style>
+<section class="give band" id="apoie"><div class="wrap">
+  <div>
+    <h2>Ajude o site a continuar grátis</h2>
+    <p class="lead">O Tradutor de Legendas não tem anúncios nem cadastro. Se ele te poupou trabalho, apoie com o valor que quiser pelo Pix. Qualquer quantia ajuda a manter o site no ar e a trazer novidades.</p>
+    <div class="vals" id="vals" role="group" aria-label="Valor da doação"><button class="val" type="button" data-v="0" aria-pressed="true">Valor livre</button><button class="val" type="button" data-v="5" aria-pressed="false">R$ 5</button><button class="val" type="button" data-v="10" aria-pressed="false">R$ 10</button><button class="val" type="button" data-v="20" aria-pressed="false">R$ 20</button><button class="val" type="button" data-v="50" aria-pressed="false">R$ 50</button><label class="oth" id="voth">R$<input id="vother" inputmode="decimal" placeholder="outro valor" aria-label="Outro valor em reais"></label></div>
+    <p class="how">Com “Valor livre”, você escolhe quanto doar no próprio app do banco.</p>
+    <p class="how" id="intl" hidden>Está fora do Brasil? <a href="#apoie" rel="noopener">Faça sua doação internacional</a>.</p>
+  </div>
+  <div class="ticket">
+    <div class="qr" id="qr"><span class="qrph">QR Code do Pix</span></div>
+    <div>
+      <div class="tk-l">Ingresso de apoio · Pix</div>
+      <div class="tk-v" id="tk-val">Valor livre</div>
+      <div id="tk-ok" hidden>
+        <p class="tk-k">Chave Pix: <strong id="pixkey"></strong></p>
+        <textarea id="pixcode" readonly aria-label="Código Pix copia e cola"></textarea>
+        <button class="btn red" type="button" id="pixcopy">Copiar código Pix</button>
+      </div>
+      <p class="tk-k" id="tk-wait">A chave Pix está sendo configurada e aparece aqui em breve.</p>
+    </div>
+    <p class="tk-foot">No app do banco, escolha Pix › Ler QR Code, ou Pix › Copia e Cola e cole o código.</p>
+  </div>
+</div></section>
+
+<style>
+.edsec .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px 56px;align-items:center}
+@media(max-width:880px){.edsec .wrap{grid-template-columns:minmax(0,1fr)}}
+.feats{margin:10px 0 18px;padding:0;list-style:none;display:grid;gap:10px;font-size:17px}
+.feats li{position:relative;padding-left:30px}.feats li::before{content:"";position:absolute;left:2px;top:.62em;width:16px;height:5px;border-radius:3px;background:var(--red)}
+.tline{margin:0;background:#141417;border-radius:16px;padding:16px;box-shadow:0 30px 50px -34px #000}
+.tline svg{display:block;width:100%;height:auto}
+</style>
+<section class="band edsec" id="editor"><div class="wrap">
+  <div class="sec-h"><h2>Editor de legendas</h2><p>Não precisa traduzir para usar. Abra qualquer legenda e corrija o que estiver errado.</p>
+    <ul class="feats"><li>Edite o texto e o tempo de cada fala</li><li>Sincronize a legenda inteira: adiante ou atrase tudo em segundos</li><li>Inclua falas novas ou apague as que sobram, com desfazer</li><li>Baixe no mesmo formato ou converta para SRT, VTT, ASS e outros</li></ul>
+    <div><button class="btn red" type="button" id="edopen">Abrir uma legenda no editor</button></div>
+  </div>
+  <figure class="tline"><svg viewBox="0 0 600 250" role="img" aria-label="Linha do tempo de uma legenda: as falas são movidas 1,5 segundo para frente">
+    <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#7a7a84"/></marker></defs>
+    <line x1="20" y1="46" x2="580" y2="46" stroke="#3a3a42"/>
+    <g stroke="#3a3a42"><line x1="20" y1="40" x2="20" y2="52"/><line x1="100" y1="40" x2="100" y2="52"/><line x1="180" y1="40" x2="180" y2="52"/><line x1="260" y1="40" x2="260" y2="52"/><line x1="340" y1="40" x2="340" y2="52"/><line x1="420" y1="40" x2="420" y2="52"/><line x1="500" y1="40" x2="500" y2="52"/><line x1="580" y1="40" x2="580" y2="52"/></g>
+    <g fill="#8d8d96" font-size="13" font-family="Archivo,sans-serif" text-anchor="middle"><text x="20" y="28">0:10</text><text x="100" y="28">0:11</text><text x="180" y="28">0:12</text><text x="260" y="28">0:13</text><text x="340" y="28">0:14</text><text x="420" y="28">0:15</text><text x="500" y="28">0:16</text><text x="580" y="28">0:17</text></g>
+    <g fill="#26262d" stroke="#3a3a42"><rect x="28" y="68" width="118" height="44" rx="8"/><rect x="158" y="68" width="150" height="44" rx="8"/><rect x="432" y="68" width="104" height="44" rx="8"/></g>
+    <rect x="320" y="68" width="100" height="44" rx="8" fill="#ffe04a"/>
+    <g font-size="14" font-family="Archivo,sans-serif" text-anchor="middle" fill="#c3c3cb"><text x="87" y="95">Tem certeza?</text><text x="233" y="95">O mapa diz que…</text><text x="370" y="95" fill="#151517" font-weight="700">Que ponte?</text><text x="484" y="95">Exatamente.</text></g>
+    <g stroke="#7a7a84" stroke-width="1.6" marker-end="url(#ah)"><line x1="87" y1="116" x2="121" y2="144"/><line x1="233" y1="116" x2="267" y2="144"/><line x1="370" y1="116" x2="404" y2="144"/><line x1="484" y1="116" x2="518" y2="144"/></g>
+    <g fill="none" stroke="#ffe04a" stroke-width="1.6" stroke-dasharray="6 5"><rect x="68" y="150" width="118" height="40" rx="8"/><rect x="198" y="150" width="150" height="40" rx="8"/><rect x="360" y="150" width="100" height="40" rx="8"/><rect x="472" y="150" width="104" height="40" rx="8"/></g>
+    <rect x="195" y="204" width="210" height="34" rx="17" fill="#c8102e"/><text x="300" y="226" text-anchor="middle" font-size="15" font-weight="700" fill="#fff" font-family="Archivo,sans-serif">+1,5 s em todas as falas</text>
+  </svg></figure>
+</div></section>
+
+<style>
+.strip{position:relative;margin-top:26px;background:light-dark(#141417,#1f1f25);color:#f2f2f4;border-radius:12px;padding:40px 16px}
+.strip::before,.strip::after{content:"";position:absolute;left:14px;right:14px;height:12px;background:repeating-linear-gradient(90deg,var(--bg) 0 16px,transparent 16px 34px);border-radius:2px}
+.strip::before{top:14px}.strip::after{bottom:14px}
+.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none}
+@media(max-width:900px){.frames{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.frames{grid-template-columns:minmax(0,1fr)}}
+.frame{background:#26262d;border-radius:8px;padding:18px 18px 20px;box-shadow:inset 0 0 0 1px #ffffff0d}
+.frame h3{font-size:25px;margin:12px 0 6px}.frame p{margin:0;color:#c3c3cb}
+.sec-h{display:grid;gap:8px;max-width:70ch}.sec-h h2{font-size:clamp(30px,3.6vw,42px)}.sec-h p{margin:0;color:var(--mut);font-size:17px}
+</style>
+<section class="band" id="como"><div class="wrap">
+  <div class="sec-h"><h2>Como funciona</h2><p>Quatro passos, tudo no navegador. Não precisa de cadastro nem de programa instalado.</p></div>
+  <div class="strip"><ol class="frames">
+    <li class="frame"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 26V7m0 0-7 7m7-7 7 7" fill="none" stroke="#ffe04a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 24v7a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3v-7" fill="none" stroke="#f2f2f4" stroke-width="2.6" stroke-linecap="round"/></svg><h3>Envie</h3><p>Arraste um ou vários arquivos. O site reconhece o formato e a codificação sozinho.</p></li>
+    <li class="frame"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="7" width="20" height="18" rx="4" fill="none" stroke="#f2f2f4" stroke-width="2.6"/><text x="13" y="21" text-anchor="middle" font-size="12" font-weight="800" fill="#f2f2f4" font-family="Archivo,sans-serif">A</text><rect x="17" y="15" width="20" height="18" rx="4" fill="#26262d" stroke="#ffe04a" stroke-width="2.6"/><text x="27" y="29" text-anchor="middle" font-size="12" font-weight="800" fill="#ffe04a" font-family="sans-serif">文</text></svg><h3>Escolha</h3><p>Marque os idiomas de destino e o formato em que a legenda deve sair.</p></li>
+    <li class="frame"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="8" width="32" height="24" rx="4" fill="none" stroke="#f2f2f4" stroke-width="2.6"/><rect x="10" y="22" width="20" height="3" rx="1.5" fill="#ffe04a"/><rect x="13" y="27" width="14" height="2.6" rx="1.3" fill="#c8102e"/></svg><h3>Traduza</h3><p>Cada fala é traduzida e volta para o mesmo tempo de tela, com itálico e posição.</p></li>
+    <li class="frame"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 7v19m0 0-7-7m7 7 7-7" fill="none" stroke="#ffe04a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 24v7a3 3 0 0 0 3 3h22a3 3 0 0 0 3-3v-7" fill="none" stroke="#f2f2f4" stroke-width="2.6" stroke-linecap="round"/></svg><h3>Revise e baixe</h3><p>Ajuste qualquer fala no editor e baixe a legenda, ou todas de uma vez em .zip.</p></li>
+  </ol></div>
+</div></section>
+
+<style>
+#formatos{padding-top:0}
+.tbl{width:100%;margin-top:22px;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tbl th,.tbl td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}.tbl th{font-size:14px;color:var(--mut);font-weight:600}
+.tbl td:first-child{font-weight:700}.tbl code{font:600 15px/1.4 ui-monospace,Menlo,Consolas,monospace;background:light-dark(#efeee9,#222227);padding:2px 6px;border-radius:5px}
+@media(max-width:600px){.tbl{font-size:15px}.stack thead{display:none}.stack tr{display:grid;padding:10px 14px;border-bottom:1px solid var(--line)}.stack tr:last-child{border-bottom:0}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-weight:600;font-size:14px}}
+</style>
+<section class="band" id="formatos"><div class="wrap">
+  <div class="sec-h"><h2>Formatos aceitos</h2><p>Entra um formato, sai o mesmo ou outro. Dá para traduzir e converter na mesma passada.</p></div>
+  <table class="tbl stack">
+    <thead><tr><th>Formato</th><th>Extensão</th><th>Onde é usado</th><th>O que é mantido</th></tr></thead>
+    <tbody>
+      <tr><td data-l="Formato">SubRip</td><td data-l="Extensão"><code>.srt</code></td><td data-l="Onde é usado">VLC, Plex, Kodi, TVs e quase todo player</td><td data-l="Mantido">Tempos, itálico, negrito e cor</td></tr>
+      <tr><td data-l="Formato">WebVTT</td><td data-l="Extensão"><code>.vtt</code></td><td data-l="Onde é usado">Players de navegador, Vimeo, YouTube</td><td data-l="Mantido">Tempos, posição e cabeçalho</td></tr>
+      <tr><td data-l="Formato">Advanced SubStation</td><td data-l="Extensão"><code>.ass</code></td><td data-l="Onde é usado">Animes, fansubs, Aegisub</td><td data-l="Mantido">Estilos, cabeçalho e tags no início da fala</td></tr>
+      <tr><td data-l="Formato">SubStation Alpha</td><td data-l="Extensão"><code>.ssa</code></td><td data-l="Onde é usado">Legendas antigas de anime</td><td data-l="Mantido">Estilos e cabeçalho</td></tr>
+      <tr><td data-l="Formato">YouTube</td><td data-l="Extensão"><code>.sbv</code></td><td data-l="Onde é usado">YouTube Studio</td><td data-l="Mantido">Tempos</td></tr>
+      <tr><td data-l="Formato">SubViewer e MicroDVD</td><td data-l="Extensão"><code>.sub</code></td><td data-l="Onde é usado">DVDs e players antigos</td><td data-l="Mantido">Tempos ou quadros (frames)</td></tr>
+      <tr><td data-l="Formato">Spruce</td><td data-l="Extensão"><code>.stl</code></td><td data-l="Onde é usado">DVD Studio Pro</td><td data-l="Mantido">Tempos em quadros (25 fps)</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<style>
+#duvidas{padding-top:0}
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:20px 48px}
+@media(max-width:800px){.faq{grid-template-columns:minmax(0,1fr)}}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{display:flex;justify-content:space-between;gap:16px;align-items:center;min-height:56px;padding:10px 0;font-weight:650;font-size:18px;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:26px;color:var(--red);flex:none;line-height:1}.faq details[open] summary::after{content:"−"}
+.faq details p{margin:0 0 16px;color:var(--mut);max-width:65ch}
+</style>
+<section class="band" id="duvidas"><div class="wrap faq">
+  <div class="sec-h"><h2>Dúvidas</h2><p>O que costuma aparecer na hora de traduzir legenda.</p></div>
+  <div>
+    <details><summary>Quanto custa?</summary><p>Nada. Com o Google Tradutor a tradução é gratuita. Quando a página está aberta dentro do Claude, a tradução é feita pelo Claude e conta no limite de uso da sua conta. Se o site te ajudou, dá para <a href="#apoie">apoiar com um Pix de qualquer valor</a>.</p></details>
+    <details><summary>Posso só editar ou sincronizar uma legenda?</summary><p>Pode. Em <a href="#editor">Editor de legendas</a>, abra o arquivo, corrija texto e tempos, mova todas as falas de uma vez se a legenda estiver adiantada ou atrasada e baixe no formato que quiser.</p></details>
+    <details><summary>Meus arquivos ficam guardados em algum lugar?</summary><p>Não. O arquivo é lido no seu próprio navegador e só o texto das falas vai para o serviço de tradução escolhido. Nada é salvo em servidor.</p></details>
+    <details><summary>Os tempos da legenda mudam?</summary><p>Não. Só o texto é traduzido. Tempos, numeração, estilos do ASS e tags como {\an8} ficam como estavam. No editor você pode ajustar tempo e texto de cada fala.</p></details>
+    <details><summary>Apareceram letras estranhas (Ã§, Ã£, &#xFFFD;)</summary><p>O site tenta ler o arquivo em UTF-8 e, se não der, lê como ANSI (Windows-1252), que é comum em legendas antigas em português e espanhol. A legenda traduzida sempre sai em UTF-8.</p></details>
+    <details><summary>Dá para traduzir para vários idiomas de uma vez?</summary><p>Sim. Adicione quantos idiomas quiser em “Traduzir para”. Cada arquivo sai uma vez por idioma, com o código no nome, como filme.pt-BR.srt.</p></details>
+    <details><summary>Tem limite de tamanho?</summary><p>Não há limite fixo. Um filme tem por volta de 1.500 falas e leva menos de um minuto. Se o Google pausar por excesso de pedidos, espere alguns minutos e tente de novo.</p></details>
+    <details><summary>Meu arquivo .stl não abriu</summary><p>O site aceita o STL em texto (Spruce). O EBU STL, usado em TV e gravado em formato binário, não é aceito.</p></details>
+  </div>
+</div></section>
+
+<style>
+.foot{background:var(--n0);color:var(--nm);font-size:15px}
+.foot .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center}
+.foot a{color:var(--nt);text-decoration:none}.foot a:hover{text-decoration:underline}
+</style>
+<footer class="foot band"><div class="wrap"><span><strong style="color:var(--nt)">Tradutor de Legendas</strong> · roda no seu navegador, sem cadastro</span><span style="display:flex;gap:18px;flex-wrap:wrap"><a href="#apoie">Apoie o site</a><a href="#traduzir">Voltar ao topo ↑</a></span></div></footer>
+
+<style>
+.ed{position:fixed;inset:0;z-index:60;background:var(--n0);color:var(--nt);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.edtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px max(3vw,12px);border-bottom:1px solid var(--nl)}
+.edtop h2{font-size:26px}.edtop .fname{font-size:14px;color:var(--nm);font-weight:500}
+.edtitle{margin-right:auto;display:grid}
+.edq{width:min(320px,100%);min-height:44px;font-size:16px;background:var(--n1);border:1px solid var(--nl);border-radius:10px;padding:0 12px;color:var(--nt)}
+.edbody{overflow:auto;padding:0 max(3vw,12px)}
+.edt{width:100%;max-width:1240px;margin:0 auto;border-collapse:collapse}
+.edt th{position:sticky;top:0;background:var(--n0);text-align:left;font-size:13px;color:var(--nm);padding:10px 8px;border-bottom:1px solid var(--nl);z-index:1}
+.edt td{padding:8px;border-bottom:1px solid var(--n2);vertical-align:top}
+.edt .tmc{width:10.6em}.edt .n{color:var(--nm);font-size:13px;width:3.5em;text-align:right;padding-top:14px}
+.tmw{display:grid;gap:4px}
+.tm{width:9.6em;min-height:36px;font-size:16px;font-variant-numeric:tabular-nums;background:var(--n1);border:1px solid var(--nl);border-radius:8px;padding:0 6px;color:var(--nt)}
+.tm.bad,.edq.bad{border-color:#ff8fa0}
+.shift{display:flex;gap:6px}.edq.sh{width:10em}
+.act{width:52px}.ib{display:flex;width:40px;height:40px;align-items:center;justify-content:center;border:1px solid var(--nl);background:var(--n1);color:var(--nm);border-radius:8px;cursor:pointer;font-size:20px;line-height:1;margin-bottom:6px}.ib:hover{color:var(--nt);border-color:#5a5a64}
+.ed.solo .edt th:nth-child(3),.ed.solo .orig{display:none}.orig em{color:var(--sub);font-style:normal}
+.ednote{flex-basis:100%;text-align:center;min-height:1.3em}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.orig{color:var(--nm);white-space:pre-line;width:34%;padding-top:12px}
+.edt textarea{width:100%;min-height:64px;resize:vertical;font-size:16px;line-height:1.4;background:var(--n1);border:1px solid var(--nl);border-radius:8px;padding:8px 10px;color:var(--nt)}
+.edfoot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:10px;border-top:1px solid var(--nl);color:var(--nm);font-size:14px}
+@media(max-width:700px){.edt thead{display:none}.edt tr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;padding:12px 0;border-bottom:1px solid var(--n2)}.edt td{border:0;padding:0}.edt .n{text-align:left;padding-top:10px}.tmw{display:flex;flex-wrap:wrap}.tm{width:8.8em}.edt .orig,.edt .tx{grid-column:1/-1;width:auto;padding-top:0}.edt .act{grid-column:1/-1;width:auto;display:flex;gap:8px}.ib{margin:0}}
+</style>
+<div class="ed" id="ed" hidden role="dialog" aria-modal="true" aria-labelledby="edh">
+  <div class="edtop"><div class="edtitle"><h2 id="edh">Revisar tradução</h2><span class="fname" id="edname"></span></div>
+    <input class="edq" id="edq" type="search" placeholder="Buscar fala" aria-label="Buscar fala">
+    <div class="shift"><input class="edq sh" id="edsh" inputmode="decimal" placeholder="+1,5 ou -0,8 s" aria-label="Mover todos os tempos, em segundos"><button class="btn" type="button" id="edshb">Mover tempos</button></div>
+    <button class="btn" type="button" id="edundo" disabled>Desfazer</button>
+    <button class="btn red" type="button" id="eddl">Baixar</button><button class="btn" type="button" id="edclose">Concluir</button></div>
+  <div class="edbody" id="edbody"><table class="edt"><thead><tr><th>#</th><th>Tempo</th><th>Original</th><th>Texto</th><th><span class="sr">Ações</span></th></tr></thead><tbody id="edtb"></tbody></table></div>
+  <div class="edfoot"><button class="btn" type="button" id="edprev">← Anterior</button><span id="edpg"></span><button class="btn" type="button" id="ednext">Próxima →</button><span class="ednote" id="ednote" role="status"></span></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtN=n=>n.toLocaleString('pt-BR');
+const kb=b=>b<1024?b+' B':(b/1024).toFixed(b<10240?1:0).replace('.',',')+' KB';
+
+/* ---------- idiomas ---------- */
+const LANGS=`af:Africâner|ak:Akan (twi)|sq:Albanês|de:Alemão|am:Amárico|ar:Árabe|hy:Armênio|as:Assamês|ay:Aimará|az:Azerbaijano|bm:Bambara|eu:Basco|bn:Bengali|be:Bielorrusso|my:Birmanês|bs:Bósnio|bg:Búlgaro|kn:Canarês|ca:Catalão|kk:Cazaque|ceb:Cebuano|ny:Chichewa|zh-CN:Chinês (simplificado)|zh-TW:Chinês (tradicional)|si:Cingalês|ko:Coreano|co:Corso|ht:Crioulo haitiano|hr:Croata|ku:Curdo (kurmanji)|ckb:Curdo (sorani)|da:Dinamarquês|dv:Divehi|doi:Dogri|sk:Eslovaco|sl:Esloveno|es:Espanhol|eo:Esperanto|et:Estoniano|ee:Ewe|tl:Filipino|fi:Finlandês|fr:Francês|fy:Frísio|gd:Gaélico escocês|gl:Galego|cy:Galês|lg:Ganda|ka:Georgiano|el:Grego|gn:Guarani|gu:Guzerate|ha:Hauçá|haw:Havaiano|iw:Hebraico|hi:Hindi|hmn:Hmong|nl:Holandês|hu:Húngaro|ig:Igbo|yi:Iídiche|ilo:Ilocano|id:Indonésio|en:Inglês|yo:Iorubá|ga:Irlandês|is:Islandês|it:Italiano|ja:Japonês|jw:Javanês|km:Khmer|rw:Kinyarwanda|gom:Konkani|kri:Krio|lo:Laosiano|la:Latim|lv:Letão|ln:Lingala|lt:Lituano|lb:Luxemburguês|mk:Macedônio|mai:Maithili|ms:Malaio|ml:Malaiala|mg:Malgaxe|mt:Maltês|mi:Maori|mr:Marati|mni-Mtei:Meitei (manipuri)|lus:Mizo|mn:Mongol|ne:Nepalês|no:Norueguês|or:Oriá|om:Oromo|ps:Pashto|fa:Persa|pl:Polonês|pt:Português (Brasil)|pt-PT:Português (Portugal)|pa:Punjabi|qu:Quíchua|ky:Quirguiz|ro:Romeno|ru:Russo|sm:Samoano|sa:Sânscrito|nso:Sepedi|sr:Sérvio|st:Sesoto|sn:Shona|sd:Sindi|so:Somali|sw:Suaíli|sv:Sueco|su:Sundanês|tg:Tadjique|th:Tailandês|ta:Tâmil|tt:Tártaro|cs:Tcheco|te:Telugu|ti:Tigrínia|ts:Tsonga|tr:Turco|tk:Turcomeno|uk:Ucraniano|ug:Uigur|ur:Urdu|uz:Uzbeque|vi:Vietnamita|xh:Xhosa|zu:Zulu`
+  .split('|').map(x=>{const i=x.indexOf(':');return[x.slice(0,i),x.slice(i+1)]}).sort((a,b)=>a[1].localeCompare(b[1],'pt'));
+const LN=Object.fromEntries(LANGS);
+const TOP=['pt','en','es','fr','it','de','ja','ko','zh-CN'];
+const opts=()=>`<optgroup label="Mais usados">${TOP.map(c=>`<option value="${c}">${LN[c]}</option>`).join('')}</optgroup><optgroup label="Todos os idiomas">${LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('')}</optgroup>`;
+$('#src').innerHTML=`<option value="auto">Detectar automaticamente</option>`+opts();
+const tag=l=>({pt:'pt-BR',iw:'he',jw:'jv'})[l]||l;
+
+/* ---------- preferências ---------- */
+const S={targets:['pt'],fmt:'same',mode:'tr',engine:'',tier:'quick',src:'auto'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('tl-set')||'{}'))}catch(e){}
+S.targets=(Array.isArray(S.targets)?S.targets:[]).filter(c=>LN[c]);
+const persist=()=>{try{localStorage.setItem('tl-set',JSON.stringify(S))}catch(e){}};
+
+/* ---------- tempos ---------- */
+const p2=(n,l=2)=>String(n).padStart(l,'0');
+const tm=(h,m,s,x)=>((+h||0)*3600+(+m)*60+(+s))*1000+(+String(x||'0').padEnd(3,'0').slice(0,3));
+const hms=ms=>{ms=Math.max(0,Math.round(ms));return[Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60,ms%1000]};
+const ts=(ms,sep)=>{const[h,m,s,x]=hms(ms);return`${p2(h)}:${p2(m)}:${p2(s)}${sep}${p2(x,3)}`};
+const tsb=ms=>{const[h,m,s,x]=hms(ms);return`${h}:${p2(m)}:${p2(s)}.${p2(x,3)}`};
+const cs=ms=>{const c=Math.max(0,Math.round(ms/10));return[Math.floor(c/360000),Math.floor(c/6000)%60,Math.floor(c/100)%60,c%100]};
+const tsa=ms=>{const[h,m,s,c]=cs(ms);return`${h}:${p2(m)}:${p2(s)}.${p2(c)}`};
+const tsc=ms=>{const[h,m,s,c]=cs(ms);return`${p2(h)}:${p2(m)}:${p2(s)}.${p2(c)}`};
+const tsf=ms=>{const f=Math.max(0,Math.round(ms*25/1000));return`${p2(Math.floor(f/90000))}:${p2(Math.floor(f/1500)%60)}:${p2(Math.floor(f/25)%60)}:${p2(f%25)}`};
+const ptime=v=>{const m=String(v).trim().match(/^(\d+):(\d{1,2}):(\d{1,2})[,.](\d{1,3})$/);return m?tm(m[1],m[2],m[3],m[4]):null};
+
+/* ---------- leitura dos formatos ---------- */
+const blocks=t=>t.split(/\n[ \t]*\n/);
+const RT=/(\d+):(\d{1,2}):(\d{1,2})[,.:](\d{1,3})\s*-->\s*(\d+):(\d{1,2}):(\d{1,2})[,.:](\d{1,3})/;
+function pSrt(t){const cues=[];for(const b of blocks(t)){const L=b.split('\n'),k=L.findIndex(l=>RT.test(l));if(k<0)continue;const m=L[k].match(RT);cues.push({s:tm(m[1],m[2],m[3],m[4]),e:tm(m[5],m[6],m[7],m[8]),text:L.slice(k+1).join('\n').trim()})}return{fmt:'srt',cues}}
+const RV=/^((?:\d+:)?\d{1,2}:\d{2}\.\d{1,3})\s+-->\s+((?:\d+:)?\d{1,2}:\d{2}\.\d{1,3})(.*)$/;
+const vt=s=>{const p=s.split(':');if(p.length===2)p.unshift('0');const[a,b]=p[2].split('.');return tm(p[0],p[1],a,b)};
+function pVtt(t){const cues=[],head=[];for(const b of blocks(t)){const L=b.split('\n'),k=L.findIndex(l=>RV.test(l.trim()));if(k<0){if(!cues.length&&b.trim())head.push(b.trim());continue}const m=L[k].trim().match(RV);cues.push({s:vt(m[1]),e:vt(m[2]),set:m[3]||'',id:k>0?L[k-1].trim():'',text:L.slice(k+1).join('\n').trim()})}return{fmt:'vtt',head:head.join('\n\n')||'WEBVTT',cues}}
+const RB=/^(\d+):(\d{1,2}):(\d{1,2})\.(\d{1,3}),(\d+):(\d{1,2}):(\d{1,2})\.(\d{1,3})$/;
+function pSbv(t){const cues=[];for(const b of blocks(t)){const L=b.trim().split('\n'),m=(L[0]||'').trim().match(RB);if(!m)continue;cues.push({s:tm(m[1],m[2],m[3],m[4]),e:tm(m[5],m[6],m[7],m[8]),text:L.slice(1).join('\n').trim()})}return{fmt:'sbv',cues}}
+const RS=/^(\d{1,2}):(\d{2}):(\d{2})\.(\d{1,3}),(\d{1,2}):(\d{2}):(\d{2})\.(\d{1,3})$/;
+function pSub(t){const L=t.split('\n');let i=L.findIndex(l=>RS.test(l.trim()));if(i<0)return{fmt:'sub',cues:[]};const head=L.slice(0,i).join('\n').trimEnd(),cues=[];for(;i<L.length;i++){const m=L[i].trim().match(RS);if(!m)continue;const tx=[];while(i+1<L.length&&L[i+1].trim()&&!RS.test(L[i+1].trim()))tx.push(L[++i]);cues.push({s:tm(m[1],m[2],m[3],m[4]),e:tm(m[5],m[6],m[7],m[8]),text:tx.join('\n').replace(/\[br\]/gi,'\n').trim()})}return{fmt:'sub',head,cues}}
+const RM=/^\{(\d+)\}\{(\d*)\}(.*)$/;
+function pMd(t){let fps=23.976,head='';const cues=[];for(const l of t.split('\n')){const m=l.trim().match(RM);if(!m)continue;if(!cues.length&&!head&&+m[1]<=1&&+m[2]<=1&&/^\d+(\.\d+)?$/.test(m[3].trim())){fps=+m[3];head=l.trim();continue}const a=+m[1],b=m[2]?+m[2]:a+Math.round(fps*3);cues.push({s:a/fps*1000,e:b/fps*1000,text:m[3].replace(/\|/g,'\n').trim()})}return{fmt:'mdvd',fps,head,cues}}
+const RF=/^\s*(\d{1,2}):(\d{2}):(\d{2})[:;.](\d{2})\s*,\s*(\d{1,2}):(\d{2}):(\d{2})[:;.](\d{2})\s*,\s?(.*)$/;
+function pStl(t){const head=[],cues=[],f=(h,m,s,x)=>((+h)*3600+(+m)*60+(+s))*1000+(+x)*40;for(const l of t.split('\n')){const m=l.match(RF);if(!m){if(!cues.length&&l.trim())head.push(l);continue}cues.push({s:f(m[1],m[2],m[3],m[4]),e:f(m[5],m[6],m[7],m[8]),text:m[9].replace(/\|/g,'\n').trim()})}return{fmt:'stl',head:head.join('\n'),cues}}
+const at=s=>{const m=String(s).trim().match(/(\d+):(\d{1,2}):(\d{1,2})[.:](\d{1,3})/);return m?tm(m[1],m[2],m[3],m[4]):0};
+function pAss(t,fmt){const L=t.split('\n'),cues=[];let ev=false,F=null;
+  L.forEach((l,i)=>{const s=l.trim();if(/^\[.*\]$/.test(s)){ev=/^\[events\]$/i.test(s);return}if(!ev)return;
+    if(/^format\s*:/i.test(s)){F=s.slice(s.indexOf(':')+1).split(',').map(x=>x.trim().toLowerCase());return}
+    const m=l.match(/^(dialogue)\s*:\s?(.*)$/i);if(!m||!F)return;
+    const parts=[];let r=m[2];for(let j=0;j<F.length-1;j++){const p=r.indexOf(',');if(p<0)return;parts.push(r.slice(0,p));r=r.slice(p+1)}
+    const si=F.indexOf('start'),ei=F.indexOf('end');if(si<0||ei<0)return;
+    cues.push({s:at(parts[si]),e:at(parts[ei]),text:r.replace(/\\[Nn]/g,'\n'),li:i,f:parts,si,ei,kw:m[1]})});
+  return{fmt,raw:L,cues}}
+function parse(t,name){
+  const ext=((name.match(/\.([^.]+)$/)||[])[1]||'').toLowerCase();
+  const first=(t.split('\n').find(l=>l.trim())||'').trim();
+  if(ext==='sub')return RM.test(first)?pMd(t):pSub(t);
+  const by={srt:pSrt,vtt:pVtt,sbv:pSbv,stl:pStl,ass:x=>pAss(x,'ass'),ssa:x=>pAss(x,'ssa')}[ext];
+  const d=by?by(t):null;if(d&&d.cues.length)return d;
+  if(/^WEBVTT/.test(first))return pVtt(t);
+  if(/^\[Script Info\]/i.test(first))return pAss(t,/v4\+/i.test(t)?'ass':'ssa');
+  if(t.includes('-->'))return pSrt(t);
+  for(const f of[pSbv,pSub,pMd,pStl]){const x=f(t);if(x.cues.length)return x}
+  return d||{cues:[]};
+}
+function decode(buf){const b=new Uint8Array(buf);
+  if(b[0]===0xFF&&b[1]===0xFE)return{t:new TextDecoder('utf-16le').decode(b.subarray(2)),enc:'UTF-16'};
+  if(b[0]===0xFE&&b[1]===0xFF)return{t:new TextDecoder('utf-16be').decode(b.subarray(2)),enc:'UTF-16'};
+  try{return{t:new TextDecoder('utf-8',{fatal:true}).decode(b).replace(/^\uFEFF/,''),enc:'UTF-8'}}catch(e){return{t:new TextDecoder('windows-1252').decode(b),enc:'ANSI'}}}
+
+/* ---------- escrita ---------- */
+const FM={srt:['SRT','srt'],vtt:['VTT','vtt'],ass:['ASS','ass'],ssa:['SSA','ssa'],sbv:['SBV','sbv'],sub:['SUB','sub'],mdvd:['SUB','sub'],stl:['STL','stl']};
+const kind=f=>f==='ass'||f==='ssa'?'ass':f==='srt'||f==='vtt'?'html':'plain';
+const plain=t=>String(t).replace(/<[^>]+>|\{[^}]*\}/g,'').replace(/\\h/g,' ').replace(/[ \t]+\n/g,'\n').trim();
+function conv(t,from,to){if(from===to)return t;const a=kind(from),b=kind(to);
+  if(b==='plain')return plain(t);
+  if(a==='plain')return t.replace(/\{[^\\}][^}]*\}/g,'');
+  if(a===b){if(from==='vtt'&&to==='srt')return t.replace(/<\/?(?:v|c|lang|ruby|rt)(?:[ .][^>]*)?>/gi,'');if(from==='srt'&&to==='vtt')return t.replace(/<\/?font[^>]*>/gi,'');return t}
+  if(a==='ass')return t.replace(/\{([^}]*)\}/g,(_,x)=>{let o='';x.replace(/\\([ibu])([01])/g,(_,k,v)=>{o+=v==='1'?`<${k}>`:`</${k}>`});return o}).replace(/\\h/g,' ');
+  return t.replace(/<(\/?)([ibu])>/gi,(_,c,k)=>`{\\${k.toLowerCase()}${c?0:1}}`).replace(/<[^>]+>/g,'');
+}
+const deco=(p,k)=>k==='html'?`<i>${p}</i>`:k==='ass'?`{\\i1}${p}{\\i0}`:p;
+const ASSHEAD=`[Script Info]
+ScriptType: v4.00+
+PlayResX: 1920
+PlayResY: 1080
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Arial,64,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,0,0,0,0,100,100,0,0,1,3,1,2,60,60,50,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+`;
+const SUBHEAD=`[INFORMATION]
+[TITLE]
+[AUTHOR]
+[SOURCE]
+[PRG]
+[FILEPATH]
+[DELAY]0
+[CD TRACK]0
+[COMMENT]
+[END INFORMATION]
+[SUBTITLE]
+[COLF]&HFFFFFF,[STYLE]bd,[SIZE]18,[FONT]Arial
+`;
+const W={
+  srt:(d,I,T)=>I.map((it,i)=>`${i+1}\n${ts(it.s,',')} --> ${ts(it.e,',')}\n${T[i]}`).join('\n\n')+'\n',
+  vtt:(d,I,T,same)=>(same&&d.head?d.head:'WEBVTT')+'\n\n'+I.map((it,i)=>`${same&&it.c&&it.c.id?it.c.id+'\n':''}${ts(it.s,'.')} --> ${ts(it.e,'.')}${same&&it.c?it.c.set||'':''}\n${T[i]}`).join('\n\n')+'\n',
+  sbv:(d,I,T)=>I.map((it,i)=>`${tsb(it.s)},${tsb(it.e)}\n${T[i]}`).join('\n\n')+'\n',
+  sub:(d,I,T,same)=>(same&&d.head?d.head+'\n':SUBHEAD)+I.map((it,i)=>`${tsc(it.s)},${tsc(it.e)}\n${T[i].replace(/\n/g,'[br]')}`).join('\n\n')+'\n',
+  mdvd:(d,I,T)=>(d.head?d.head+'\n':'')+I.map((it,i)=>`{${Math.round(it.s*d.fps/1000)}}{${Math.round(it.e*d.fps/1000)}}${T[i].replace(/\n/g,'|')}`).join('\n')+'\n',
+  stl:(d,I,T,same)=>(same&&d.head?d.head+'\n':'')+I.map((it,i)=>`${tsf(it.s)} , ${tsf(it.e)} , ${T[i].replace(/\n/g,'|')}`).join('\n')+'\n',
+  ass:(d,I,T,same)=>same&&d.raw?assRaw(d,I,T):ASSHEAD+I.map((it,i)=>`Dialogue: 0,${tsa(it.s)},${tsa(it.e)},Default,,0,0,0,,${T[i].replace(/\n/g,'\\N')}`).join('\n')+'\n'
+};W.ssa=W.ass;
+function assRaw(d,I,T){
+  const own=new Set(d.cues.map(c=>c.li)),at=new Map(),pre=[];let anchor=null,tpl=d.cues[0];
+  I.forEach((it,i)=>{const src=it.c||tpl,f=src.f.slice();f[src.si]=tsa(it.s);f[src.ei]=tsa(it.e);const line=`${src.kw}: ${f.join(',')},${T[i].replace(/\n/g,'\\N')}`;
+    if(it.c){anchor=it.c.li;tpl=it.c;at.set(anchor,[line])}else if(anchor===null)pre.push(line);else at.get(anchor).push(line)});
+  const first=Math.min(...own),out=[];
+  d.raw.forEach((l,i)=>{if(i===first)out.push(...pre);if(own.has(i)){if(at.has(i))out.push(...at.get(i))}else out.push(l)});
+  return out.join('\n')}
+const outFmt=src=>S.fmt==='same'?src:S.fmt;
+function build(o){const d=o.f.doc,to=outFmt(d.fmt),bi=S.mode==='bi'&&o.l;
+  const I=kind(d.fmt)==='ass'&&kind(to)!=='ass'?o.items.filter(it=>!/\\p[1-9]/.test(it.tx)):o.items;
+  const T=I.map(it=>{let t=conv(it.tx,d.fmt,to);if(bi&&it.c&&it.tx!==it.c.text){const p=plain(it.c.text);if(p)t+='\n'+deco(p,kind(to))}return t});
+  return(to==='vtt'?'':'\uFEFF')+W[to](d,I,T,to===d.fmt)}
+function baseName(n){let b=n.replace(/\.[^.]+$/,'');const m=b.match(/\.([a-z]{2,3})(?:[-_]([a-z]{2}))?$/i);if(m&&(LN[m[1].toLowerCase()]||/^(eng|por|pob|spa|fre|fra|ger|deu|ita|jpn|chi|kor|rus)$/i.test(m[1])))b=b.slice(0,-m[0].length);return b||'legenda'}
+const outName=o=>{const x=FM[outFmt(o.f.doc.fmt)][1];return o.l?`${baseName(o.f.name)}.${tag(o.l)}.${x}`:`${o.f.name.replace(/\.[^.]+$/,'')||'legenda'}.${x}`};
+
+/* ---------- preparar cada fala ---------- */
+function prep(t){
+  if(/\\p[1-9]/.test(t))return null;
+  const lead=(t.match(/^(?:\s*(?:\{[^}]*\}|<[a-z][^>]*>))*/i)||[''])[0];
+  let r=t.slice(lead.length);
+  const trail=(r.match(/(?:<\/[a-z]+\s*>|\{\\[^}]*\}|\s)*$/i)||[''])[0];
+  r=r.slice(0,r.length-trail.length);
+  const clean=r.replace(/<[^>]+>|\{[^}]*\}/g,'').replace(/\\h/g,' ');
+  const L=clean.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!L.length||!/\p{L}/u.test(clean))return null;
+  const dlg=L.length>1&&L.slice(1).some(l=>/^[-–—]/.test(l));
+  return{lead,trail:trail.trim(),n:L.length,dlg,body:dlg?L.join('\n'):L.join(' ')};
+}
+function wrap2(s){const m=s.length/2;let b=-1;for(let i=0;i<s.length;i++)if(s[i]===' '&&(b<0||Math.abs(i-m)<Math.abs(b-m)))b=i;return b<0?s:s.slice(0,b)+'\n'+s.slice(b+1)}
+function finish(p,r){r=String(r||'').split('\n').map(s=>s.trim()).filter(Boolean).join('\n');if(!r)return null;
+  if(!p.dlg&&p.n>=2&&r.length>40&&!r.includes('\n'))r=wrap2(r);
+  let out=p.lead+r+p.trail;
+  for(const k of['i','b','u','font']){const o=(out.match(new RegExp(`<${k}[\\s>]`,'gi'))||[]).length,c=(out.match(new RegExp(`</${k}>`,'gi'))||[]).length;if(o>c)out+=`</${k}>`.repeat(o-c)}
+  return out}
+
+/* ---------- motores de tradução ---------- */
+const inClaude=typeof window.claude?.use==='function';
+const canGoogle=!inClaude;
+let claudeFn=null,dlCap=null,claudeTried=!inClaude;
+if(inClaude){
+  window.claude.use('sample').then(s=>{claudeFn=s;claudeTried=true;renderEngine()},()=>{claudeTried=true;renderEngine()});
+  window.claude.use('downloads').then(d=>{dlCap=d},()=>{});
+}
+const wait=(ms,sig)=>new Promise((res,rej)=>{const t=setTimeout(res,ms);sig?.addEventListener('abort',()=>{clearTimeout(t);rej({code:'cancelled'})},{once:true})});
+async function gT(c,sl,tl,sig){
+  const body=new URLSearchParams();c.forEach(t=>body.append('q',t));
+  const url=`https://translate.googleapis.com/translate_a/t?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}`;
+  for(let a=0;;a++){
+    let r;try{r=await fetch(url,{method:'POST',body,signal:sig})}catch(e){if(sig.aborted)throw{code:'cancelled'};if(a<2){await wait(1500*(a+1),sig);continue}throw{code:'net'}}
+    if(r.ok){const d=await r.json(),o=(Array.isArray(d)?d:[d]).map(x=>Array.isArray(x)?x[0]:x);if(o.length!==c.length||o.some(x=>typeof x!=='string'))throw{code:'count'};return o}
+    if((r.status===429||r.status>=500)&&a<4){await wait(2000*2**a,sig);continue}
+    throw{code:r.status===429?'rate':'http'};
+  }
+}
+async function cT(c,sl,tl,sig){
+  const from=sl==='auto'?'':` do ${LN[sl]}`;
+  const p=`Você é tradutor profissional de legendas de filmes e séries.
+Traduza cada string do array JSON abaixo${from} para ${LN[tl]}.
+Regras:
+- Fala natural e concisa, como numa legenda profissional; mantenha o tom (gíria, palavrão, formalidade).
+- Mantenha as quebras de linha (\\n) e os hífens de diálogo de cada item.
+- Não junte, não divida e não omita itens; nomes próprios ficam como estão.
+- Itens só com símbolos ou música ficam iguais.
+Responda apenas com um array JSON de ${c.length} strings, na mesma ordem.
+
+${JSON.stringify(c)}`;
+  let o;try{o=await claudeFn.json(p,{signal:sig,modelTier:S.tier})}catch(e){throw e&&e.code==='invalid_json'?{code:'count'}:e}
+  if(!Array.isArray(o)||o.length!==c.length)throw{code:'count'};
+  return o.map(x=>String(x??''));
+}
+async function tChunk(c,sl,tl,sig,depth){
+  try{return await(S.engine==='google'?gT:cT)(c,sl,tl,sig)}
+  catch(e){if(e&&e.code==='count'&&c.length>1&&depth<5){const h=c.length>>1;return[...await tChunk(c.slice(0,h),sl,tl,sig,depth+1),...await tChunk(c.slice(h),sl,tl,sig,depth+1)]}throw e}
+}
+async function translate(arr,sl,tl,onP,ctl){
+  const G=S.engine==='google',maxN=G?100:(S.tier==='quick'?60:90),maxC=G?4500:9000,out=new Array(arr.length),chunks=[];
+  let cur=[],len=0,start=0;
+  arr.forEach((t,i)=>{if(cur.length&&(cur.length>=maxN||len+t.length>maxC)){chunks.push([start,cur]);start=i;cur=[];len=0}cur.push(t);len+=t.length});
+  if(cur.length)chunks.push([start,cur]);
+  let next=0;
+  const worker=async()=>{while(next<chunks.length){const[s,c]=chunks[next++];const r=await tChunk(c,sl,tl,ctl.signal,0);r.forEach((v,k)=>{out[s+k]=v});onP(c.length)}};
+  try{await Promise.all(Array.from({length:Math.min(G?3:2,chunks.length)},worker))}catch(e){ctl.abort();throw e}
+  return out;
+}
+const ERR={rate:'O Google pausou as traduções por excesso de pedidos. Espere alguns minutos e tente de novo.',net:'Sem conexão com o serviço de tradução. Verifique a internet e tente de novo.',http:'O serviço de tradução recusou o pedido. Tente de novo em instantes.',count:'A tradução voltou incompleta. Tente de novo.',not_granted:'O uso do Claude não foi permitido nesta página.',sampling_disabled:'O Claude não está disponível para esta conta.',rate_limited:'Limite de uso do Claude atingido por agora. Tente mais tarde.',session_expired:'Sua sessão do Claude expirou. Entre de novo e tente outra vez.',refused:'O Claude recusou traduzir parte deste texto.'};
+
+/* ---------- estado e interface ---------- */
+let files=[],outs=[],uid=0,ctl=null;
+const say=(t,err)=>{const m=$('#msg');m.textContent=t;m.classList.toggle('err',!!err)};
+async function addFiles(list){const added=[];
+  for(const f of list){
+    let doc=null,err='',enc='';
+    try{const r=decode(await f.arrayBuffer());enc=r.enc;doc=parse(r.t.replace(/\r\n?/g,'\n'),f.name);if(!doc.cues.length)err=/\.stl$/i.test(f.name)?'STL binário (EBU) não é aceito':'Nenhuma fala encontrada neste arquivo'}
+    catch(e){err='Não foi possível ler este arquivo'}
+    const x={id:++uid,name:f.name,size:f.size,enc,doc,err};files.push(x);added.push(x);
+  }
+  say('');renderFiles();updSub();return added;
+}
+function renderFiles(){
+  const box=$('#files');
+  if(!files.length){box.innerHTML=`<div class="empty">Nenhum arquivo ainda.<button class="link" type="button" id="demo">Testar com uma legenda de exemplo</button></div>`;return}
+  const tot=files.reduce((a,f)=>a+f.size,0);
+  box.innerHTML=files.map(f=>`<div class="frow"><div><div class="fname" title="${esc(f.name)}">${esc(f.name)}</div><div class="fmeta ${f.err?'bad':''}">${f.err?esc(f.err):`${fmtN(f.doc.cues.length)} falas · ${kb(f.size)} · ${f.enc}`}</div></div><span class="badge">${f.err?'?':FM[f.doc.fmt][0]}</span>${f.err?'<span></span>':`<button class="btn sm" type="button" data-edit="${f.id}">Editar</button>`}<button class="x" type="button" data-rm="${f.id}" aria-label="Remover ${esc(f.name)}">×</button></div>`).join('')
+    +`<div class="ftot">${files.length} ${files.length>1?'arquivos':'arquivo'} · ${kb(tot)}<button class="link" type="button" id="more">Adicionar mais</button></div>`;
+}
+function renderChips(){
+  $('#chips').innerHTML=S.targets.map(c=>`<span class="chip">${esc(LN[c])}<button type="button" data-un="${c}" aria-label="Tirar ${esc(LN[c])}">×</button></span>`).join('')||`<span class="note">Nenhum idioma escolhido.</span>`;
+  $('#add').innerHTML=`<option value="">+ Adicionar idioma</option>`+opts();
+}
+function renderEngine(){
+  const g=$('#eg'),c=$('#ec');g.disabled=!canGoogle;c.disabled=!claudeFn;
+  if((S.engine==='google'&&!canGoogle)||(S.engine==='claude'&&!claudeFn)||!S.engine)S.engine=canGoogle?'google':claudeFn?'claude':'';
+  g.checked=S.engine==='google';c.checked=S.engine==='claude';$('#tierf').hidden=S.engine!=='claude';$('#tier').value=S.tier;
+  $('#enote').textContent=S.engine==='google'?'Grátis, feita direto do seu navegador.':S.engine==='claude'?'Tradução mais natural. Usa o limite de uso da sua conta do Claude; o Google Tradutor não funciona dentro do Claude.':claudeTried?'Nenhum serviço de tradução disponível nesta visualização.':'Preparando…';
+}
+function renderOuts(){
+  $('#results').hidden=!outs.length;
+  $('#rlist').innerHTML=outs.map(o=>`<div class="rrow"><div><div class="fname">${esc(outName(o))}</div><div class="fmeta">${o.l?esc(LN[o.l]):'Editada'} · ${fmtN(o.items.length)} falas · de ${esc(o.f.name)}</div></div><div class="racts"><button class="btn" type="button" data-ed="${o.id}">${o.l?'Revisar':'Editar'}</button><button class="btn" type="button" data-cp="${o.id}">Copiar</button><button class="btn red" type="button" data-dl="${o.id}">Baixar</button></div></div>`).join('');
+}
+
+/* frase de legenda na tela */
+const PH=['Solte sua legenda aqui','Drop your subtitles here','Suelta tus subtítulos aquí','Déposez vos sous-titres ici','Untertitel hier ablegen','Trascina qui i sottotitoli','字幕ファイルをここにドロップ','자막 파일을 여기에 놓으세요','Перетащите субтитры сюда','اسحب ملف الترجمة إلى هنا'];
+let subList=PH,subI=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const showSub=()=>{$('#subline').textContent=subList[subI%subList.length]};
+const setSub=l=>{subList=l.length?l:PH;subI=0;showSub()};
+function updSub(){const f=files.find(f=>!f.err);if(!f)return setSub(PH);const i=f.doc.cues.findIndex(c=>prep(c.text));if(i<0)return setSub([f.name]);setSub([plain(f.doc.cues[i].text),...outs.filter(o=>o.f===f&&o.l&&o.items[i]&&o.items[i].c===f.doc.cues[i]).map(o=>plain(o.items[i].tx))])}
+setInterval(()=>{if(reduced||subList.length<2||document.hidden)return;const el=$('#subline');el.classList.add('fade');setTimeout(()=>{subI++;showSub();el.classList.remove('fade')},360)},2800);
+
+/* ---------- traduzir ---------- */
+async function run(){
+  const ok=files.filter(f=>!f.err);
+  if(!ok.length)return say('Envie pelo menos um arquivo de legenda.',1);
+  if(!S.targets.length)return say('Escolha pelo menos um idioma de destino.',1);
+  if(!S.engine)return say('Nenhum serviço de tradução disponível aqui.',1);
+  ctl=new AbortController();$('#go').disabled=true;$('#prog').hidden=false;outs=outs.filter(o=>!o.l);renderOuts();
+  const jobs=[];for(const f of ok){const P=f.doc.cues.map(c=>prep(c.text)),idx=P.map((p,i)=>p?i:-1).filter(i=>i>=0);for(const l of S.targets)jobs.push({f,l,P,idx})}
+  const total=jobs.reduce((a,j)=>a+j.idx.length,0)||1;let done=0;
+  const prog=n=>{done+=n;$('#bari').style.width=Math.min(100,done/total*100)+'%';$('#ptxt').textContent=`${fmtN(done)} de ${fmtN(total)} falas`};prog(0);
+  try{
+    for(const j of jobs){
+      say(`Traduzindo ${j.f.name} para ${LN[j.l]}…`);
+      const res=await translate(j.idx.map(i=>j.P[i].body),$('#src').value,j.l,prog,ctl);
+      const items=j.f.doc.cues.map(c=>({c,s:c.s,e:c.e,tx:c.text}));j.idx.forEach((i,k)=>{items[i].tx=finish(j.P[i],res[k])??items[i].tx});
+      outs.push({id:++uid,f:j.f,l:j.l,items});renderOuts();
+    }
+    const nt=outs.filter(o=>o.l).length;say(`Pronto: ${nt} ${nt>1?'legendas traduzidas':'legenda traduzida'}.`);updSub();
+    if(nt)$('#results').scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});
+  }catch(e){
+    if(e&&(e.code==='cancelled'||e.name==='AbortError'))say(outs.some(o=>o.l)?'Tradução interrompida. O que ficou pronto está abaixo.':'Tradução interrompida.');
+    else say((e&&ERR[e.code])||'Algo deu errado na tradução. Tente de novo.',1);
+    updSub();
+  }finally{$('#go').disabled=false;$('#prog').hidden=true;ctl=null}
+}
+
+/* ---------- baixar ---------- */
+let zipP=null;
+const loadZip=()=>zipP||(zipP=new Promise((res,rej)=>{if(window.JSZip)return res(window.JSZip);const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>res(window.JSZip);s.onerror=()=>{zipP=null;rej(new Error('zip'))};document.head.append(s)}));
+async function saveBlob(name,blob){
+  if(inClaude){if(!dlCap)return say('Baixar não está disponível nesta visualização. Use “Copiar”.',1);
+    try{await dlCap.save({filename:name,data:blob})}catch(e){if(e&&e.code!=='declined')say('Não foi possível baixar aqui. Use “Copiar”.',1)}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+async function zipOf(list){const Z=await loadZip(),z=new Z();for(const o of list){let n=outName(o),k=2;while(z.file(n))n=outName(o).replace(/(\.[^.]+)$/,` (${k++})$1`);z.file(n,build(o))}return z.generateAsync({type:'blob'})}
+async function saveOne(o){
+  try{if(inClaude)await saveBlob(outName(o)+'.zip',await zipOf([o]));else await saveBlob(outName(o),new Blob([build(o)],{type:'text/plain;charset=utf-8'}))}
+  catch(e){say('Não foi possível preparar o arquivo. Use “Copiar”.',1)}
+}
+async function saveAll(){const b=$('#dlall');b.disabled=true;try{await saveBlob('legendas-traduzidas.zip',await zipOf(outs))}catch(e){say('Não foi possível gerar o .zip. Baixe uma por uma.',1)}finally{b.disabled=false}}
+async function copyOut(o,btn){try{await navigator.clipboard.writeText(build(o).replace(/^\uFEFF/,''));btn.textContent='Copiado';setTimeout(()=>{btn.textContent='Copiar'},1600)}catch(e){say('O navegador bloqueou a cópia.',1)}}
+
+/* ---------- editor ---------- */
+let ed=null,edPage=0,edQ='',undo=[];const PER=100;
+function openEd(o){ed=o;edPage=0;edQ='';undo=[];$('#edq').value='';$('#edsh').value='';$('#ednote').textContent='';$('#edh').textContent=o.l?'Revisar tradução':'Editar legenda';$('#edname').textContent=outName(o);$('#ed').classList.toggle('solo',!o.l);$('#ed').hidden=false;document.body.style.overflow='hidden';drawEd();$('#edclose').focus()}
+function closeEd(){$('#ed').hidden=true;document.body.style.overflow='';ed=null;renderOuts();updSub()}
+function openEdit(f){let o=outs.find(x=>x.f===f&&!x.l);if(!o){o={id:++uid,f,l:null,items:f.doc.cues.map(c=>({c,s:c.s,e:c.e,tx:c.text}))};outs.push(o);renderOuts()}openEd(o)}
+const snap=()=>{undo.push(ed.items.map(it=>({...it})));if(undo.length>40)undo.shift()};
+const edNote=t=>{$('#ednote').textContent=t};
+function drawEd(focus,keep){
+  const q=edQ.toLowerCase(),I=ed.items;
+  const R=I.map((_,i)=>i).filter(i=>!q||!I[i].tx||I[i].tx.toLowerCase().includes(q)||(I[i].c&&plain(I[i].c.text).toLowerCase().includes(q)));
+  const pages=Math.max(1,Math.ceil(R.length/PER));if(focus!=null&&R.includes(focus))edPage=Math.floor(R.indexOf(focus)/PER);edPage=Math.max(0,Math.min(edPage,pages-1));
+  $('#edtb').innerHTML=R.slice(edPage*PER,edPage*PER+PER).map(i=>{const it=I[i];return`<tr><td class="n">${i+1}</td><td class="tmc"><div class="tmw"><input class="tm" data-i="${i}" data-k="s" value="${ts(it.s,',')}" aria-label="Início da fala ${i+1}"><input class="tm" data-i="${i}" data-k="e" value="${ts(it.e,',')}" aria-label="Fim da fala ${i+1}"></div></td><td class="orig">${it.c?esc(plain(it.c.text)):'<em>Fala nova</em>'}</td><td class="tx"><textarea data-i="${i}" rows="2" aria-label="Texto da fala ${i+1}">${esc(it.tx)}</textarea></td><td class="act"><button class="ib" type="button" data-add="${i}" title="Inserir fala depois" aria-label="Inserir fala depois da ${i+1}">+</button><button class="ib" type="button" data-del="${i}" title="Excluir fala" aria-label="Excluir fala ${i+1}">×</button></td></tr>`}).join('')||`<tr><td></td><td colspan="4" class="orig">Nenhuma fala com esse texto.</td></tr>`;
+  $('#edpg').textContent=`Página ${edPage+1} de ${pages} · ${q?fmtN(R.length)+' de ':''}${fmtN(I.length)} falas`;$('#edprev').disabled=edPage===0;$('#ednext').disabled=edPage>=pages-1;$('#edundo').disabled=!undo.length;
+  if(focus!=null){const t=$(`#edtb textarea[data-i="${focus}"]`);if(t)t.focus()}else if(!keep)$('#edbody').scrollTop=0;
+}
+
+/* ---------- eventos ---------- */
+const SAMPLE=`1
+00:00:01,200 --> 00:00:03,400
+Are you sure this is the right place?
+
+2
+00:00:03,600 --> 00:00:06,100
+The map says the cabin is
+right past the old bridge.
+
+3
+00:00:06,500 --> 00:00:08,000
+- What bridge?
+- Exactly.
+
+4
+00:00:08,400 --> 00:00:11,200
+<i>Nobody has lived here
+since the winter of '98.</i>
+
+5
+00:00:11,600 --> 00:00:13,300
+Then who left the lights on?
+
+6
+00:00:14,000 --> 00:00:16,500
+Maybe someone wants us
+to feel welcome.
+
+7
+00:00:17,000 --> 00:00:18,400
+♪ ♪
+
+8
+00:00:18,800 --> 00:00:21,000
+I'm not going in there.
+Not tonight.
+
+9
+00:00:21,400 --> 00:00:23,900
+Fine. Then wait in the car
+and keep the engine running.
+`;
+const fi=$('#fi'),drop=$('#drop');
+$('#pick').onclick=e=>{e.stopPropagation();fi.click()};
+drop.onclick=e=>{if(!e.target.closest('button'))fi.click()};
+let editNext=false;
+fi.onchange=async()=>{const l=[...fi.files];fi.value='';if(!l.length)return;const a=await addFiles(l);if(editNext){editNext=false;const f=a.find(x=>!x.err);if(f)openEdit(f);else say('Não encontrei falas nesse arquivo.',1)}};
+fi.addEventListener('cancel',()=>{editNext=false});
+$('#edopen').onclick=()=>{editNext=true;fi.click()};
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();if(t==='drop'||!drop.contains(e.relatedTarget))drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{const l=[...(e.dataTransfer?.files||[])];if(l.length)addFiles(l)});
+['dragover','drop'].forEach(t=>document.addEventListener(t,e=>e.preventDefault()));
+$('#files').onclick=e=>{
+  const rm=e.target.closest('[data-rm]');
+  if(rm){const id=+rm.dataset.rm,f=files.find(x=>x.id===id);files=files.filter(x=>x.id!==id);outs=outs.filter(o=>o.f!==f);renderFiles();renderOuts();updSub();return}
+  const eb=e.target.closest('[data-edit]');if(eb){const f=files.find(x=>x.id===+eb.dataset.edit);if(f&&!f.err)openEdit(f);return}
+  if(e.target.id==='demo')addFiles([new File([SAMPLE],'exemplo-legenda.en.srt',{type:'text/plain'})]);
+  if(e.target.id==='more')fi.click();
+};
+$('#chips').onclick=e=>{const b=e.target.closest('[data-un]');if(!b)return;S.targets=S.targets.filter(c=>c!==b.dataset.un);persist();renderChips()};
+$('#add').onchange=e=>{const v=e.target.value;if(v&&!S.targets.includes(v)){S.targets.push(v);persist()}renderChips();$('#add').focus()};
+$('#src').value=LN[S.src]?S.src:'auto';$('#src').onchange=e=>{S.src=e.target.value;persist()};
+$('#fmt').value=S.fmt;$('#fmt').onchange=e=>{S.fmt=e.target.value;persist();renderOuts()};
+document.querySelectorAll('[name=mode]').forEach(r=>{r.checked=r.value===S.mode;r.onchange=()=>{S.mode=r.value;persist()}});
+document.querySelectorAll('[name=eng]').forEach(r=>{r.onchange=()=>{S.engine=r.value;persist();renderEngine()}});
+$('#tier').onchange=e=>{S.tier=e.target.value;persist()};
+$('#panel').onsubmit=e=>{e.preventDefault();if(!ctl)run()};
+$('#stop').onclick=()=>ctl?.abort();
+$('#dlall').onclick=saveAll;
+$('#rlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=outs.find(x=>x.id===+(b.dataset.ed||b.dataset.cp||b.dataset.dl));if(!o)return;
+  if(b.dataset.ed)openEd(o);else if(b.dataset.cp)copyOut(o,b);else saveOne(o)};
+$('#edtb').addEventListener('input',e=>{const t=e.target;if(t.tagName==='TEXTAREA'&&ed)ed.items[+t.dataset.i].tx=t.value});
+$('#edtb').addEventListener('change',e=>{const t=e.target;if(!t.classList.contains('tm')||!ed)return;const it=ed.items[+t.dataset.i],k=t.dataset.k,v=ptime(t.value);
+  if(v===null){t.classList.add('bad');t.value=ts(it[k],',');setTimeout(()=>t.classList.remove('bad'),1200)}else{it[k]=v;t.value=ts(v,',')}});
+$('#edtb').addEventListener('click',e=>{if(!ed)return;const a=e.target.closest('[data-add]'),d=e.target.closest('[data-del]'),I=ed.items;
+  if(a){const i=+a.dataset.add,p=I[i],n=I[i+1],s=p.e+80,end=n&&n.s-80>=s+500?Math.min(s+2500,n.s-80):s+2000;snap();I.splice(i+1,0,{c:null,s,e:end,tx:''});drawEd(i+1);edNote(`Fala ${i+2} incluída.`)}
+  if(d){if(I.length<2)return edNote('A legenda precisa ter pelo menos uma fala.');const i=+d.dataset.del;snap();I.splice(i,1);drawEd(null,true);edNote(`Fala ${i+1} excluída. Use “Desfazer” se foi sem querer.`)}});
+$('#edshb').onclick=()=>{if(!ed)return;const inp=$('#edsh'),v=parseFloat(inp.value.replace(',','.').replace(/[^\d.+-]/g,''));
+  if(!isFinite(v)||!v){inp.classList.add('bad');setTimeout(()=>inp.classList.remove('bad'),1200);return edNote('Digite os segundos: +1,5 atrasa a legenda, -0,8 adianta.')}
+  snap();const dd=Math.round(v*1000);ed.items.forEach(it=>{it.s=Math.max(0,it.s+dd);it.e=Math.max(0,it.e+dd)});inp.value='';drawEd(null,true);edNote(`Todas as falas foram ${v>0?'atrasadas':'adiantadas'} em ${String(Math.abs(v)).replace('.',',')} s.`)};
+$('#edsh').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#edshb').click()}};
+$('#edundo').onclick=()=>{if(!ed||!undo.length)return;ed.items=undo.pop();drawEd(null,true);edNote('Desfeito.')};
+let qT;$('#edq').oninput=e=>{clearTimeout(qT);qT=setTimeout(()=>{edQ=e.target.value.trim();edPage=0;drawEd()},180)};
+$('#edprev').onclick=()=>{edPage--;drawEd()};$('#ednext').onclick=()=>{edPage++;drawEd()};
+$('#edclose').onclick=closeEd;$('#eddl').onclick=()=>ed&&saveOne(ed);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ed)closeEd()});
+
+/* ---------- doação (Pix) ---------- */
+const PIX={key:'d721b175-291b-4cd9-b822-d5e9ad0dd490',name:'Tradutor de Legendas',city:'Sao Paulo',desc:'Apoio Tradutor de Legendas',intl:''};
+const emv=(id,v)=>id+p2(v.length)+v;
+const ascii=(x,n)=>x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ]/g,'').toUpperCase().trim().slice(0,n);
+function crc16(x){let c=0xFFFF;for(let i=0;i<x.length;i++){c^=x.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
+function pixCode(v){let mai=emv('00','br.gov.bcb.pix')+emv('01',PIX.key);const ds=emv('02',PIX.desc);if(mai.length+ds.length<=99)mai+=ds;
+  const p=emv('00','01')+emv('01','11')+emv('26',mai)+emv('52','0000')+emv('53','986')+(v?emv('54',v.toFixed(2)):'')+emv('58','BR')+emv('59',ascii(PIX.name,25))+emv('60',ascii(PIX.city,15))+emv('62',emv('05','***'))+'6304';
+  return p+crc16(p)}
+let qrP=null;const loadQr=()=>qrP||(qrP=new Promise((res,rej)=>{if(window.qrcode)return res(window.qrcode);const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js';sc.onload=()=>res(window.qrcode);sc.onerror=()=>{qrP=null;rej(new Error('qr'))};document.head.append(sc)}));
+let gv=0,gN=0;
+async function renderGive(){
+  const has=!!PIX.key,n=++gN;$('#tk-ok').hidden=!has;$('#tk-wait').hidden=has;
+  if(PIX.intl&&/^https:\/\//.test(PIX.intl)){$('#intl').hidden=false;$('#intl a').href=PIX.intl}
+  $('#tk-val').textContent=gv?`R$ ${gv.toFixed(2).replace('.',',')}`:'Valor livre';
+  if(!has)return;
+  const code=pixCode(gv);$('#pixcode').value=code;$('#pixkey').textContent=PIX.key;
+  try{const qrcode=await loadQr();if(n!==gN)return;const q=qrcode(0,'M');q.addData(code);q.make();const m=q.getModuleCount();let d='';for(let r=0;r<m;r++)for(let c=0;c<m;c++)if(q.isDark(r,c))d+=`M${c} ${r}h1v1h-1z`;
+    $('#qr').innerHTML=`<svg viewBox="-3 -3 ${m+6} ${m+6}" role="img" aria-label="QR Code do Pix" shape-rendering="crispEdges"><rect x="-3" y="-3" width="${m+6}" height="${m+6}" fill="#fff"/><path d="${d}" fill="#111"/></svg>`}
+  catch(e){$('#qr').innerHTML='<span class="qrph">Use o código Pix copia e cola ao lado.</span>'}
+}
+function markVals(other){document.querySelectorAll('#vals [data-v]').forEach(b=>b.setAttribute('aria-pressed',String(!other&&+b.dataset.v===gv)));$('#voth').classList.toggle('on',!!other&&gv>0)}
+$('#vals').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;gv=+b.dataset.v;$('#vother').value='';markVals(false);renderGive()};
+$('#vother').oninput=e=>{const raw=e.target.value.trim(),v=parseFloat(raw.includes(',')?raw.replace(/\./g,'').replace(',','.'):raw);gv=isFinite(v)&&v>=1?Math.round(v*100)/100:0;markVals(true);if(!gv)markVals(false);renderGive()};
+$('#pixcopy').onclick=async()=>{const b=$('#pixcopy'),t=$('#pixcode');try{await navigator.clipboard.writeText(t.value);b.textContent='Código copiado!'}catch(e){t.focus();t.select();b.textContent='Código selecionado: copie com Ctrl+C'}setTimeout(()=>{b.textContent='Copiar código Pix'},2200)};
+
+if(!S.targets.length)S.targets=['pt'];
+renderFiles();renderChips();renderEngine();renderOuts();showSub();renderGive();
+}
+</script>
+</body>
+</html>
