@@ -180,7 +180,25 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
 </div></section>
 
 <style>
-.give{background:var(--red);color:#fff}
+.give{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.give>.wrap{position:relative;z-index:1}
+.rain{position:absolute;inset:0;pointer-events:none;z-index:0}
+.dr{position:absolute;overflow:visible;height:auto}
+.d1{width:74px;left:1%;top:-160px;animation:fall 14s linear infinite}
+.d2{width:52px;left:51%;margin-left:-26px;top:-90px;animation:fall 8s linear infinite 2s}
+.d3{width:62px;right:1%;top:calc(100% + 30px);animation:rise 16s linear infinite 4s}
+.d4{width:50px;left:51%;margin-left:-25px;bottom:-90px;animation:pop 6s infinite 5s}
+.dr .swg{transform-box:fill-box;transform-origin:50% 0;animation:sway 2.8s ease-in-out infinite}.d3 .swg{animation-duration:3.6s}
+.dr .spin{transform-box:fill-box;transform-origin:center;animation:spin 1.8s ease-in-out infinite}
+.dr .rot{transform-box:fill-box;transform-origin:center;animation:rot 6s linear infinite 5s}
+.dr .ey{transform-box:fill-box;transform-origin:center;animation:blink 3.6s infinite}.d2 .ey{animation-delay:.9s}.d3 .ey{animation-delay:1.8s}.d4 .ey{animation-delay:2.4s}
+@keyframes fall{0%{top:-160px}100%{top:calc(100% + 40px)}}
+@keyframes rise{0%{top:calc(100% + 30px)}100%{top:-180px}}
+@keyframes sway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes spin{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.12)}}
+@keyframes pop{0%{bottom:-90px;animation-timing-function:cubic-bezier(.15,.75,.35,1)}42%{bottom:46%;animation-timing-function:cubic-bezier(.65,0,.85,.25)}84%,100%{bottom:-90px}}
+@keyframes rot{0%{transform:rotate(0)}84%,100%{transform:rotate(360deg)}}
+@media(max-width:880px){.d2,.d4{display:none}.d1{left:-12px;width:58px}.d3{right:-12px;width:50px}}
 .give .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px 56px;align-items:center}
 @media(max-width:880px){.give .wrap{grid-template-columns:minmax(0,1fr)}}
 .give h2{font-size:clamp(32px,4.2vw,50px)}
@@ -192,6 +210,18 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
 .oth{display:inline-flex;align-items:center;gap:2px;padding:0 4px 0 16px}
 .oth input{width:8.6em;min-height:40px;border:0;background:none;color:inherit;font:inherit;padding:0 8px}
 .oth input::placeholder{color:inherit;opacity:.75}
+.dog{margin-top:20px;width:min(240px,72%)}.dog svg{display:block;width:100%;height:auto;overflow:visible}
+.dog .tail{transform-box:fill-box;transform-origin:0% 100%;animation:wag .32s ease-in-out infinite alternate}
+.dog .paws{transform-box:fill-box;transform-origin:50% 100%;animation:beg 1.1s ease-in-out infinite}
+.dog .head{transform-box:fill-box;transform-origin:50% 90%;animation:tilt 3.4s ease-in-out infinite}
+.dog .earl{transform-box:fill-box;transform-origin:80% 10%;animation:flick 5s ease-in-out infinite}
+.dog .ey{transform-box:fill-box;transform-origin:center;animation:blink 3.9s infinite 1s}
+.dog .spk{transform-box:fill-box;transform-origin:center;animation:twinkle 1.6s ease-in-out infinite}
+@keyframes wag{from{transform:rotate(-16deg)}to{transform:rotate(20deg)}}
+@keyframes beg{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes tilt{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(6deg)}}
+@keyframes flick{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-16deg)}94%{transform:rotate(4deg)}}
+@keyframes twinkle{0%,100%{transform:scale(.4);opacity:.3}50%{transform:scale(1.15);opacity:1}}
 .how{margin:16px 0 0;color:#ffe4e8;font-size:15px}.how a{color:#fff;font-weight:700}
 .ticket{position:relative;background:#fff;color:#151517;border-radius:18px;padding:24px 28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 24px;align-items:center;box-shadow:0 34px 50px -30px #3d000c;--m:radial-gradient(circle 15px at 0 50%,#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 15px at 100% 50%,#0000 97%,#000) right/51% 100% no-repeat;-webkit-mask:var(--m);mask:var(--m)}
 @media(max-width:560px){.ticket{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
@@ -216,13 +246,71 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
 @media(max-width:400px){.crit{width:82px}}
 .tk-foot{grid-column:1/-1;width:100%;border-top:2px dashed #e1e1dc;padding-top:14px;font-size:14px;color:#56565d;margin:0}
 </style>
-<section class="give band" id="apoie"><div class="wrap">
+<section class="give band" id="apoie"><div class="rain" aria-hidden="true">
+  <svg class="dr d1" viewBox="0 0 80 112"><g class="swg">
+    <path d="M4 34Q40 -6 76 34Z" fill="#fff" stroke="#151517" stroke-width="2.5" stroke-linejoin="round"/><path d="M28 34Q29 8 40 7Q51 8 52 34Z" fill="#ffe04a" stroke="#151517" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M6 34L24 64M28 34L33 64M52 34L47 64M74 34L56 64" stroke="#151517" stroke-width="1.6"/>
+    <g transform="rotate(-12 21 64)"><rect x="19" y="57" width="44" height="9" rx="2" fill="#151517"/><path d="M27 57l-4 9M37 57l-4 9M47 57l-4 9M57 57l-4 9" stroke="#fff" stroke-width="3"/></g>
+    <rect x="19" y="65" width="44" height="35" rx="3" fill="#151517"/>
+    <path d="M27 75l8 -4M55 75l-8 -4" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    <g class="ey"><ellipse cx="34" cy="82" rx="5.5" ry="6.5" fill="#fff"/><ellipse cx="48" cy="82" rx="5.5" ry="6.5" fill="#fff"/><ellipse cx="34.6" cy="83.4" rx="3.4" ry="4.2" fill="#151517"/><ellipse cx="48.6" cy="83.4" rx="3.4" ry="4.2" fill="#151517"/><circle cx="36" cy="81.5" r="1.4" fill="#fff"/><circle cx="50" cy="81.5" r="1.4" fill="#fff"/></g>
+    <ellipse cx="26.5" cy="90" rx="3" ry="2" fill="#ff8fa0"/><ellipse cx="55.5" cy="90" rx="3" ry="2" fill="#ff8fa0"/><path d="M37 94q2 -2.4 4 0t4 0" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M32 100v8M50 100v8" stroke="#151517" stroke-width="3.2" stroke-linecap="round"/></g></svg>
+  <svg class="dr d2" viewBox="0 0 70 70"><g class="spin">
+    <circle cx="35" cy="35" r="30" fill="#ffc83d" stroke="#151517" stroke-width="2.5"/><circle cx="35" cy="35" r="23" fill="none" stroke="#e0a21a" stroke-width="2.5"/>
+    <path d="M20 26l8 -4M50 26l-8 -4" stroke="#151517" stroke-width="2.2" stroke-linecap="round"/>
+    <g class="ey"><ellipse cx="27" cy="33" rx="5" ry="6" fill="#151517"/><ellipse cx="43" cy="33" rx="5" ry="6" fill="#151517"/><circle cx="28.8" cy="30.8" r="2" fill="#fff"/><circle cx="44.8" cy="30.8" r="2" fill="#fff"/></g>
+    <ellipse cx="19.5" cy="41" rx="3.4" ry="2.2" fill="#ff8fa0"/><ellipse cx="50.5" cy="41" rx="3.4" ry="2.2" fill="#ff8fa0"/><path d="M30 45q2.5 -3 5 0t5 0" fill="none" stroke="#151517" stroke-width="2" stroke-linecap="round"/></g>
+    <path d="M60 4l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#fff"/></svg>
+  <svg class="dr d3" viewBox="0 0 70 132"><g class="swg">
+    <ellipse cx="35" cy="27" rx="22" ry="25" fill="#ffe04a" stroke="#151517" stroke-width="2.5"/><ellipse cx="27" cy="17" rx="5" ry="8" fill="#fff" opacity=".75"/><path d="M31 52l4 5 4 -5z" fill="#ffe04a" stroke="#151517" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M35 57q-6 10 0 19t0 10" fill="none" stroke="#151517" stroke-width="1.6"/>
+    <path d="M41 88l6 -14" stroke="#e0213f" stroke-width="4" stroke-linecap="round"/><rect x="16" y="85" width="38" height="8" rx="3" fill="#fff" stroke="#151517" stroke-width="2.5"/>
+    <path d="M19 93h32l-4 36H23z" fill="#fff" stroke="#151517" stroke-width="2.5" stroke-linejoin="round"/><path d="M21.7 117h26.6l-1 9H22.7z" fill="#e0213f"/>
+    <path d="M23 100l7 -3M47 100l-7 -3" stroke="#151517" stroke-width="2" stroke-linecap="round"/>
+    <g class="ey"><ellipse cx="29" cy="106" rx="4.5" ry="5.5" fill="#151517"/><ellipse cx="41" cy="106" rx="4.5" ry="5.5" fill="#151517"/><circle cx="30.6" cy="104" r="1.7" fill="#fff"/><circle cx="42.6" cy="104" r="1.7" fill="#fff"/></g>
+    <ellipse cx="24" cy="112" rx="2.6" ry="1.7" fill="#ff8fa0"/><ellipse cx="46" cy="112" rx="2.6" ry="1.7" fill="#ff8fa0"/><path d="M32 114q1.5 -2 3 0t3 0" fill="none" stroke="#151517" stroke-width="1.8" stroke-linecap="round"/></g></svg>
+  <svg class="dr d4" viewBox="0 0 64 60"><g class="rot">
+    <path d="M10 28l-7 -9M54 24l7 -9" stroke="#151517" stroke-width="2.6" stroke-linecap="round"/>
+    <g fill="#fff6d6" stroke="#e2cf94" stroke-width="2"><circle cx="21" cy="23" r="13"/><circle cx="40" cy="19" r="13"/><circle cx="46" cy="36" r="12"/><circle cx="19" cy="40" r="12"/><circle cx="32" cy="43" r="12"/></g><circle cx="32" cy="31" r="15" fill="#fff6d6"/>
+    <path d="M22 24l6 -2.5M42 24l-6 -2.5" stroke="#151517" stroke-width="2" stroke-linecap="round"/>
+    <g class="ey"><ellipse cx="26" cy="30" rx="4" ry="5" fill="#151517"/><ellipse cx="38" cy="30" rx="4" ry="5" fill="#151517"/><circle cx="27.4" cy="28.2" r="1.6" fill="#fff"/><circle cx="39.4" cy="28.2" r="1.6" fill="#fff"/></g>
+    <ellipse cx="21" cy="36" rx="2.6" ry="1.7" fill="#ff8fa0"/><ellipse cx="43" cy="36" rx="2.6" ry="1.7" fill="#ff8fa0"/><ellipse cx="32" cy="39" rx="2.6" ry="3" fill="#151517"/></g></svg>
+</div><div class="wrap">
   <div>
     <h2>Ajude o site a continuar grátis</h2>
     <p class="lead">O Tradutor de Legendas não tem anúncios nem cadastro. Se ele te poupou trabalho, apoie com o valor que quiser pelo Pix. Qualquer quantia ajuda a manter o site no ar e a trazer novidades.</p>
     <div class="vals" id="vals" role="group" aria-label="Valor da doação"><button class="val" type="button" data-v="0" aria-pressed="true">Valor livre</button><button class="val" type="button" data-v="5" aria-pressed="false">R$ 5</button><button class="val" type="button" data-v="10" aria-pressed="false">R$ 10</button><button class="val" type="button" data-v="20" aria-pressed="false">R$ 20</button><button class="val" type="button" data-v="50" aria-pressed="false">R$ 50</button><label class="oth" id="voth">R$<input id="vother" inputmode="decimal" placeholder="outro valor" aria-label="Outro valor em reais"></label></div>
     <p class="how">Com “Valor livre”, você escolhe quanto doar no próprio app do banco.</p>
     <p class="how" id="intl" hidden>Está fora do Brasil? <a href="#apoie" rel="noopener">Faça sua doação internacional</a>.</p>
+    <div class="dog" aria-hidden="true"><svg viewBox="0 0 180 142">
+      <defs><clipPath id="dogh"><ellipse cx="62" cy="44" rx="27" ry="24"/></clipPath></defs>
+      <g class="tail"><path d="M82 114q15 -6 19 -30" fill="none" stroke="#151517" stroke-width="10" stroke-linecap="round"/><path d="M82 114q15 -6 19 -30" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round"/></g>
+      <ellipse cx="44" cy="119" rx="16" ry="12" fill="#fff" stroke="#151517" stroke-width="2.5"/><ellipse cx="80" cy="119" rx="16" ry="12" fill="#fff" stroke="#151517" stroke-width="2.5"/>
+      <ellipse cx="37" cy="132" rx="11" ry="6" fill="#fff" stroke="#151517" stroke-width="2.5"/><ellipse cx="87" cy="132" rx="11" ry="6" fill="#fff" stroke="#151517" stroke-width="2.5"/>
+      <ellipse cx="62" cy="97" rx="25" ry="30" fill="#fff" stroke="#151517" stroke-width="2.5"/>
+      <path d="M73 84q13 5 11 25q-9 -3 -13 -12z" fill="#d08a45"/>
+      <path d="M43 73q19 10 38 0" fill="none" stroke="#ffe04a" stroke-width="5.5" stroke-linecap="round"/><circle cx="62" cy="81" r="4.2" fill="#ffc83d" stroke="#151517" stroke-width="1.6"/>
+      <g class="paws"><ellipse cx="52" cy="93" rx="8" ry="10" fill="#fff" stroke="#151517" stroke-width="2.5"/><ellipse cx="72" cy="93" rx="8" ry="10" fill="#fff" stroke="#151517" stroke-width="2.5"/><path d="M49 101v-3M53 102v-3M69 102v-3M73 101v-3" stroke="#151517" stroke-width="1.5" stroke-linecap="round"/></g>
+      <g class="head">
+        <path class="earl" d="M39 25q-11 4 -9 23q8 -6 14 -12z" fill="#c8843f" stroke="#151517" stroke-width="2.5" stroke-linejoin="round"/>
+        <path class="earr" d="M85 25q11 4 9 23q-8 -6 -14 -12z" fill="#c8843f" stroke="#151517" stroke-width="2.5" stroke-linejoin="round"/>
+        <ellipse cx="62" cy="44" rx="27" ry="24" fill="#fff"/>
+        <path d="M61 16h36v28q-13 7 -24 2q-8 -10 -12 -30z" fill="#d08a45" clip-path="url(#dogh)"/><path d="M28 18h24q-4 11 -15 15q-9 -2 -9 -15z" fill="#d08a45" clip-path="url(#dogh)"/>
+        <ellipse cx="62" cy="44" rx="27" ry="24" fill="none" stroke="#151517" stroke-width="2.5"/>
+        <ellipse cx="62" cy="56" rx="14" ry="10" fill="#fff" stroke="#151517" stroke-width="2"/>
+        <path d="M43 37l9 -4.5M81 37l-9 -4.5" stroke="#151517" stroke-width="2.3" stroke-linecap="round"/>
+        <g class="ey"><ellipse cx="51" cy="44" rx="6" ry="7" fill="#151517"/><ellipse cx="73" cy="44" rx="6" ry="7" fill="#151517"/><circle cx="53.2" cy="41.4" r="2.5" fill="#fff"/><circle cx="75.2" cy="41.4" r="2.5" fill="#fff"/><circle cx="49.6" cy="47" r="1.1" fill="#fff"/><circle cx="71.6" cy="47" r="1.1" fill="#fff"/></g>
+        <ellipse cx="43.5" cy="54" rx="3.4" ry="2.2" fill="#ff8fa0"/><ellipse cx="80.5" cy="54" rx="3.4" ry="2.2" fill="#ff8fa0"/>
+        <path d="M56 51.5q6 -3 12 0q-1 5 -6 6q-5 -1 -6 -6z" fill="#151517"/>
+        <path d="M58.5 61.5q3.5 7 7 0z" fill="#ff7b93" stroke="#151517" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M62 57.5v2.5M62 60q-3.5 3 -7 0M62 60q3.5 3 7 0" fill="none" stroke="#151517" stroke-width="1.8" stroke-linecap="round"/>
+      </g>
+      <path d="M118 119h58l-5 19h-48z" fill="#fff" stroke="#151517" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="147" cy="119" rx="29" ry="5.5" fill="#2a2a31" stroke="#151517" stroke-width="2.5"/>
+      <circle cx="139" cy="115" r="6.5" fill="#ffc83d" stroke="#151517" stroke-width="1.8"/><circle cx="153" cy="113" r="6.5" fill="#ffc83d" stroke="#151517" stroke-width="1.8"/><path d="M151 110.5v5M156 110.5v5" stroke="#e0a21a" stroke-width="1.4"/>
+      <path class="spk" d="M166 96l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6z" fill="#fff"/>
+      <text x="147" y="133.5" text-anchor="middle" font-size="12" font-weight="800" fill="#c8102e" font-family="Archivo,sans-serif">Pix</text>
+    </svg></div>
   </div>
 <div class="tkwrap"><div class="crits" aria-hidden="true">
     <svg class="crit c1" viewBox="0 0 110 120"><g class="sg"><line x1="88" y1="70" x2="88" y2="30" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/><rect x="62" y="6" width="48" height="27" rx="6" fill="#fff" stroke="#151517" stroke-width="2.5"/><text data-mx="40" x="86" y="25" text-anchor="middle" font-size="14" font-weight="800" fill="#c8102e" font-family="Archivo,sans-serif">Pix?</text></g>
