@@ -15,3 +15,15 @@ Site gratuito para traduzir e editar arquivos de legenda direto no navegador.
 - Tudo roda no navegador: o arquivo não é enviado para nenhum servidor, só o texto das falas vai para o tradutor
 
 O site inteiro está em `index.html`. Para trocar a chave Pix da seção de doação, edite a linha `const PIX={...}` no fim do arquivo.
+
+## Meta do mês
+
+A barra da meta na faixa de doação lê o arquivo `meta.json`:
+
+```json
+{"mes":"2026-12","meta":40,"arrecadado":0}
+```
+
+- `mes`: o mês da meta, no formato AAAA-MM. Quando o mês vira, a barra volta a zero sozinha até o arquivo ser atualizado.
+- `meta`: o valor da meta, em reais.
+- `arrecadado`: quanto já entrou no mês, em reais (use ponto para centavos, como 12.5).
