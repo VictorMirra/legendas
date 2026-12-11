@@ -8,6 +8,7 @@ Site gratuito para traduzir e editar arquivos de legenda direto no navegador.
 - Assistir com o vídeo do próprio computador para sincronizar vendo a cena
 - Faixa para cobrir legenda gravada no vídeo (.ass) e cor da letra (SRT, VTT e ASS)
 - Site em português, inglês e espanhol
+- Gerar legenda pelo áudio (em testes): Whisper rodando no navegador com Transformers.js
 - Ler legenda gravada no vídeo: direto do arquivo de vídeo ou das imagens do VideoSubFinder (OCR com Tesseract.js, no navegador)
 - Tudo roda no navegador: o arquivo não é enviado para nenhum servidor, só o texto das falas vai para o tradutor
 
