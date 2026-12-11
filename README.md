@@ -4,6 +4,8 @@ Site gratuito para traduzir e editar arquivos de legenda direto no navegador.
 
 - Formatos: SRT, VTT, ASS, SSA, SBV, SUB (SubViewer e MicroDVD) e STL (Spruce)
 - Mais de 130 idiomas, vários arquivos e vários idiomas de uma vez
+- Tradução de frases inteiras: falas que continuam a mesma frase são traduzidas juntas e divididas de volta, com conferência automática e marcação no editor do que vale revisar
+- Lista de nomes que não devem ser traduzidos (ou com tradução fixa, como Old Man = Velho)
 - Editor com ajuste de texto e tempos, sincronização de todas as falas, incluir e excluir falas
 - Assistir com o vídeo do próprio computador para sincronizar vendo a cena
 - Faixa para cobrir legenda gravada no vídeo (.ass) e cor da letra (SRT, VTT e ASS)
