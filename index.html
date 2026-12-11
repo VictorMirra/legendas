@@ -117,7 +117,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
     .sw input:checked+.swk{background:var(--red);border-color:var(--red)}.sw input:checked+.swk::after{transform:translateX(18px);background:#fff}
     .sw input:focus-visible+.swk{outline:3px solid var(--sub);outline-offset:2px}
     .covopts{display:grid;gap:8px;margin-top:4px}
-    .vdl{border-left:3px solid var(--sub);padding:2px 0 2px 10px;color:var(--nt)}
+    .vdl{border-left:3px solid var(--sub);padding:2px 0 2px 10px;margin:12px 0 4px;color:var(--nt)}.ed:not(.hasv) .vdl{display:none}
     .rec{display:inline-block;margin-left:2px;padding:2px 9px;border-radius:99px;background:var(--sub);color:#141414;font-size:12px;font-weight:800;letter-spacing:.02em;vertical-align:2px;white-space:nowrap}
     .gonote{margin-top:-6px;text-align:center;font-size:13px;line-height:1.45}
     .panel textarea.inp{min-height:68px;padding:10px 12px;resize:vertical;font:inherit;font-size:16px;line-height:1.4}
@@ -506,6 +506,10 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
 .vbtns{display:flex;flex-wrap:wrap;gap:8px}
 .vfol{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--nm);min-height:36px;cursor:pointer}.vfol input{width:18px;height:18px}
 @media(max-width:800px){.vpane{grid-template-columns:minmax(0,1fr)}.vbox{height:auto;width:100%;max-width:none}.vhelp{display:none}}
+@media(max-width:800px){.ed{display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}.ed>*{flex:none}.edbody{overflow:visible}
+.ed.hasv .vpane{position:sticky;top:0;z-index:5;padding:8px 12px 10px;gap:8px}.ed.hasv .vbox{height:auto;width:min(100%,calc(30vh * 16 / 9));aspect-ratio:16/9;margin:0 auto}
+.ed.hasv .vtools{gap:6px 10px;grid-template-columns:minmax(0,1fr) auto;align-items:center}.ed.hasv .vsel,.ed.hasv .vbtns{grid-column:1/-1}.ed.hasv #vclose{min-height:34px;padding:0 12px;font-size:14px}.ed.hasv .vbtns .btn{min-height:38px;padding:0 11px;font-size:14px}.ed.hasv .vfol{min-height:30px}
+.ed.hasv .edt tr{scroll-margin-top:calc(30vh + 200px)}}
 .pl{display:none!important}.ed.hasv .pl{display:flex!important;margin:6px 0 0 auto}
 .edt tr.sel td{background:#ffe04a0f}.edt tr.sel .n span{color:var(--sub);font-weight:700}
 .edt tr.on td:first-child{box-shadow:inset 3px 0 0 var(--sub)}.edt tr.on td{background:#ffe04a14}
@@ -549,12 +553,11 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
       <p class="vsel" id="vsel" data-dyn></p>
       <div class="vbtns"><button class="btn sm" type="button" id="vstart">Início = agora</button><button class="btn sm" type="button" id="vend">Fim = agora</button><button class="btn sm red" type="button" id="vsync">Sincronizar tudo por esta fala</button></div>
       <label class="vfol"><input type="checkbox" id="vfollow" checked><span>Seguir o vídeo na lista</span></label>
-      <p class="note vdl">O vídeo não sai do seu aparelho e não é alterado. “Baixar legenda” salva só o arquivo da legenda. Para assistir, abra o vídeo e a legenda juntos no VLC ou no MX Player.</p>
       <p class="note vhelp">Dica: pause quando a fala selecionada começar e clique em “Sincronizar tudo por esta fala”. Todas as outras falas andam junto.</p>
       <div><button class="btn sm" type="button" id="vclose">Fechar vídeo</button></div>
     </div>
   </div>
-  <div class="edbody" id="edbody"><table class="edt"><thead><tr><th>#</th><th>Tempo</th><th>Original</th><th>Texto</th><th><span class="sr">Ações</span></th></tr></thead><tbody id="edtb" data-dyn></tbody></table></div>
+  <div class="edbody" id="edbody"><p class="note vdl">O vídeo não sai do seu aparelho e não é alterado. “Baixar legenda” salva só o arquivo da legenda. Para assistir, abra o vídeo e a legenda juntos no VLC ou no MX Player.</p><table class="edt"><thead><tr><th>#</th><th>Tempo</th><th>Original</th><th>Texto</th><th><span class="sr">Ações</span></th></tr></thead><tbody id="edtb" data-dyn></tbody></table></div>
   <div class="edfoot"><button class="btn" type="button" id="edprev">← Anterior</button><span id="edpg" data-dyn></span><button class="btn" type="button" id="ednext">Próxima →</button><span class="ednote" id="ednote" data-dyn role="status"></span></div>
 </div>
 
@@ -1033,7 +1036,7 @@ async function copyOut(o,btn){try{await navigator.clipboard.writeText(build(o).r
 /* ---------- editor ---------- */
 let ed=null,edPage=0,edQ='',edRv=false,undo=[],vsel=null,lastAct=-2;const PER=100;
 function rvBtn(){const b=$('#edrv');if(!ed)return;const n=ed.items.filter(x=>x.rv).length;b.hidden=!n&&!edRv;b.setAttribute('aria-pressed',String(edRv));b.textContent=edRv?t('Mostrar todas'):t('Conferir ({n})',{n:fmtN(n)})}
-function openEd(o){ed=o;edPage=0;edQ='';edRv=false;undo=[];vsel=null;$('#edq').value='';$('#edsh').value='';$('#ednote').textContent='';$('#edh').textContent=t(o.l?'Revisar tradução':'Editar legenda');$('#edname').textContent=outName(o);$('#ed').classList.toggle('solo',!o.l);$('#ed').hidden=false;document.body.style.overflow='hidden';selRow(null);drawEd();const nr=o.items.filter(x=>x.rv).length;if(nr)edNote(t('{n} falas marcadas com ! podem ter uma palavra na fala vizinha. Clique em “Conferir” para ver só elas.',{n:fmtN(nr)}));$('#edclose').focus()}
+function openEd(o){ed=o;edPage=0;edQ='';edRv=false;undo=[];vsel=null;$('#edq').value='';$('#edsh').value='';$('#ednote').textContent='';$('#edh').textContent=t(o.l?'Revisar tradução':'Editar legenda');$('#edname').textContent=outName(o);$('#ed').classList.toggle('solo',!o.l);$('#ed').hidden=false;$('#ed').scrollTop=0;document.body.style.overflow='hidden';selRow(null);drawEd();const nr=o.items.filter(x=>x.rv).length;if(nr)edNote(t('{n} falas marcadas com ! podem ter uma palavra na fala vizinha. Clique em “Conferir” para ver só elas.',{n:fmtN(nr)}));$('#edclose').focus()}
 function closeEd(){closeVid();$('#ed').hidden=true;document.body.style.overflow='';ed=null;renderOuts();updSub()}
 function openEdit(f){let o=outs.find(x=>x.f===f&&!x.l);if(!o){o={id:++uid,f,l:null,items:f.doc.cues.map(c=>({c,s:c.s,e:c.e,tx:c.text}))};outs.push(o);renderOuts()}openEd(o)}
 const snap=()=>{undo.push(ed.items.map(it=>({...it})));if(undo.length>40)undo.shift()};
