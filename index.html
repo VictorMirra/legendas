@@ -438,7 +438,6 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:80px;scroll-behavior:smooth}
 </style>
 <section class="band tutsec" id="tutoriais"><div class="wrap">
   <div class="sec-h"><h2>Tutoriais em vídeo</h2><p>Cada recurso explicado em menos de um minuto.</p></div>
-  <p class="note tutnote" id="tutnote" data-dyn hidden></p>
   <div class="tuts" id="tuts" data-dyn></div>
 </div></section>
 
@@ -1193,8 +1192,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ed)closeEd()});
 /* ---------- tutoriais em vídeo ---------- */
 const TUTS=[['traduzir','Traduzir uma legenda'],['sincronizar','Sincronizar com o vídeo'],['gravada','Ler legenda gravada no vídeo'],['audio','Gerar legenda pelo áudio']];
 const tutMQ=matchMedia('(max-width:700px)');
-function renderTuts(force){const box=$('#tuts'),lang=UI==='pt'?'pt':'en',fmt=tutMQ.matches?'v':'h',k=lang+fmt,base=inClaude?'https://victormirra.github.io/legendas/':'';
-  const n=$('#tutnote');n.hidden=UI!=='es';n.textContent=UI==='es'?'Videos en inglés.':'';
+function renderTuts(force){const box=$('#tuts'),lang=['pt','en','es'].includes(UI)?UI:'en',fmt=tutMQ.matches?'v':'h',k=lang+fmt,base=inClaude?'https://victormirra.github.io/legendas/':'';
   if(!force&&box.dataset.k===k){box.querySelectorAll('figcaption span').forEach((x,i)=>{x.textContent=t(TUTS[i][1])});box.querySelectorAll('video').forEach((v,i)=>v.setAttribute('aria-label',t(TUTS[i][1])));return}
   if([...box.querySelectorAll('video')].some(v=>!v.paused))return;
   box.dataset.k=k;box.innerHTML=TUTS.map(([id,title],i)=>`<figure class="tut ${fmt}"><video controls playsinline preload="none" poster="${base}tutoriais/${lang}-${fmt}-${id}.jpg" aria-label="${esc(t(title))}"><source src="${base}tutoriais/${lang}-${fmt}-${id}.mp4" type="video/mp4"></video><figcaption><b>${i+1}</b><span>${esc(t(title))}</span></figcaption></figure>`).join('')}
