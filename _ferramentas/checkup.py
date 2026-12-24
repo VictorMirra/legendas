@@ -321,8 +321,26 @@ async def main():
         except Exception as e: res('erro', 'Legenda gravada (imagens)', f'o teste parou: {str(e)[:200]}')
         finally: await c.close()
 
+        await embutida(b)
         if not A.rapido: await video_ocr(b); await audio(b)
         await b.close()
+
+async def embutida(b):
+    """MKV com uma faixa de legenda dentro: lista, tira e confere se saiu idêntica"""
+    if not shutil.which('ffmpeg'): res('aviso', 'Legenda embutida', 'sem ffmpeg: pulei'); return
+    mkv = f'{D}/embutida.mkv'
+    r = subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=640x360:r=24:d=30', '-i', f'{D}/teste.srt', '-map', '0', '-map', '1', '-c:v', 'libx264',
+                        '-preset', 'veryfast', '-c:s', 'srt', '-metadata:s:s:0', 'language=eng', mkv], capture_output=True)
+    if r.returncode: res('aviso', 'Legenda embutida', 'não consegui montar o vídeo de teste'); return
+    c, pg = await new_page(b)
+    try:
+        await pg.goto(BASE + 'index.html'); await pg.wait_for_timeout(800)
+        await pg.set_input_files('#emi', [mkv]); await pg.wait_for_selector('[data-emd="0"]', timeout=90000)
+        async with pg.expect_download() as dl: await pg.click('[data-emd="0"]')
+        ok = open(await (await dl.value).path(), encoding='utf-8').read().strip() == NOMES.strip()
+        res('ok' if ok else 'erro', 'Legenda embutida', 'sai do MKV idêntica à original' if ok else 'saiu diferente da original')
+    except Exception as e: res('erro', 'Legenda embutida', f'o teste parou: {str(e)[:200]}')
+    finally: await c.close()
 
 async def video_ocr(b):
     """vídeo curto com legenda gravada (fundo que se mexe) feito com ffmpeg"""
