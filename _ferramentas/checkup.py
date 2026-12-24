@@ -322,6 +322,7 @@ async def main():
         finally: await c.close()
 
         await embutida(b)
+        await assistir(b)
         if not A.rapido: await video_ocr(b); await audio(b)
         await b.close()
 
@@ -340,6 +341,22 @@ async def embutida(b):
         ok = open(await (await dl.value).path(), encoding='utf-8').read().strip() == NOMES.strip()
         res('ok' if ok else 'erro', 'Legenda embutida', 'sai do MKV idêntica à original' if ok else 'saiu diferente da original')
     except Exception as e: res('erro', 'Legenda embutida', f'o teste parou: {str(e)[:200]}')
+    finally: await c.close()
+
+async def assistir(b):
+    """player: toca o vídeo com a legenda por cima, atrasa a legenda e mostra a ajuda da TV"""
+    mkv = f'{D}/embutida.mkv'
+    if not os.path.exists(mkv): res('aviso', 'Assistir', 'sem vídeo de teste: pulei'); return
+    mp4 = f'{D}/assistir.mp4'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', mkv, '-map', '0:v', '-pix_fmt', 'yuv420p', mp4])
+    c, pg = await new_page(b, 390, 844, True)
+    try:
+        await pg.goto(BASE + 'index.html'); await pg.wait_for_timeout(800)
+        await pg.set_input_files('#wsi', [f'{D}/teste.srt']); await pg.set_input_files('#wvi', [mp4])
+        await pg.wait_for_function("(()=>{const v=document.querySelector('#wv'),k=v.textTracks[0];return v.currentTime>1.3&&k&&k.activeCues&&k.activeCues.length&&/Will, come here/.test(k.activeCues[0].text)})()", timeout=30000)
+        await pg.click('#wdp'); await pg.wait_for_function("(()=>{const k=document.querySelector('#wv').textTracks,c=k[k.length-1].cues;return c&&c.length===13&&c[0].startTime===1.5})()", timeout=10000)
+        await pg.click('#wtb'); n = await pg.locator('#wtv li').count()
+        res('ok' if n >= 12 and not pg._errs else 'erro', 'Assistir', 'vídeo toca com a legenda, ajuste de tempo e ajuda da TV funcionam')
+    except Exception as e: res('erro', 'Assistir', f'o teste parou: {str(e)[:200]}')
     finally: await c.close()
 
 async def video_ocr(b):
