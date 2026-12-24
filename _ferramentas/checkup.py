@@ -379,9 +379,10 @@ async def assistir(b):
             # o link vale para uma tela só: um segundo aparelho tem que ser recusado
             c2, t2 = await new_page(b, 1280, 720)
             try:
-                await t2.goto(BASE + 'tv/?' + cod); await t2.wait_for_function("/tela só|one screen/.test(document.querySelector('#i').textContent)", timeout=25000)
-                res('ok', 'Link de uma tela só', 'a segunda tela é recusada')
-            except Exception: res('erro', 'Link de uma tela só', 'a segunda tela não foi recusada')
+                await t2.goto(BASE + 'tv/?' + cod)
+                r = await (await t2.wait_for_function("/tela só|one screen/.test(document.querySelector('#i').textContent)?'recusada':document.querySelector('#v').currentTime>0?'tocou':''", timeout=70000)).json_value()
+                res('ok' if r == 'recusada' else 'erro', 'Link de uma tela só', 'a segunda tela é recusada' if r == 'recusada' else 'a segunda tela conseguiu assistir')
+            except Exception: res('aviso', 'Link de uma tela só', 'a segunda tela nem conectou (serviço PeerJS lento): rode de novo para conferir')
             finally: await c2.close()
             # filme longo (20 min): precisa ir na qualidade original até o fim, sem cair no modo ao vivo
             lg = f'{D}/longo.mp4'
