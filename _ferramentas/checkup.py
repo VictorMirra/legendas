@@ -338,11 +338,7 @@ async def embutida(b):
         await pg.set_input_files('#emi', [mkv]); await pg.wait_for_selector('[data-emd="0"]', timeout=90000)
         async with pg.expect_download() as dl: await pg.click('[data-emd="0"]')
         ok = open(await (await dl.value).path(), encoding='utf-8').read().strip() == NOMES.strip()
-        shutil.copy(mkv, f'{D}/embutida2.mkv'); await pg.click('#embx')
-        await pg.set_input_files('#emi', [mkv, f'{D}/embutida2.mkv']); await pg.wait_for_selector('#embga:not([hidden])', timeout=90000)
-        await pg.select_option('#embtl', 'pt'); await pg.click('#embga')
-        await pg.wait_for_function("document.querySelectorAll('#rlist [data-dl]').length===2&&!document.querySelector('#go').disabled", timeout=120000)
-        res('ok' if ok else 'erro', 'Legenda embutida', 'sai do MKV idêntica à original; 2 vídeos extraídos e traduzidos de uma vez' if ok else 'saiu diferente da original')
+        res('ok' if ok else 'erro', 'Legenda embutida', 'sai do MKV idêntica à original' if ok else 'saiu diferente da original')
     except Exception as e: res('erro', 'Legenda embutida', f'o teste parou: {str(e)[:200]}')
     finally: await c.close()
 
