@@ -356,6 +356,13 @@ async def assistir(b):
         await pg.click('#wdp'); await pg.wait_for_function("(()=>{const k=document.querySelector('#wv').textTracks,c=k[k.length-1].cues;return c&&c.length===13&&c[0].startTime===1.5})()", timeout=10000)
         await pg.click('#wtb'); n = await pg.locator('#wtv li').count()
         res('ok' if n >= 12 and not pg._errs else 'erro', 'Assistir', 'vídeo toca com a legenda, ajuste de tempo e ajuda da TV funcionam')
+        try:
+            await pg.wait_for_function("/\\d{6}$/.test(document.querySelector('#tvl').textContent)", timeout=25000); cod = (await pg.inner_text('#tvl'))[-6:]
+            await pg.evaluate("(()=>{const w=document.querySelector('#wv');w.loop=true;w.pause();w.currentTime=0.5})()")
+            tv = await c.new_page(); await tv.goto(BASE + 'tv/?' + cod); await pg.bring_to_front()
+            await tv.wait_for_function("document.querySelector('#v').videoWidth>0&&/Will/.test(document.querySelector('#s').textContent)", timeout=30000)
+            res('ok', 'Link para a TV', 'outra tela abre o link e recebe vídeo e legenda')
+        except Exception as e: res('aviso', 'Link para a TV', f'não conectou (o serviço PeerJS, que apresenta os aparelhos, pode estar fora): {str(e)[:120]}')
     except Exception as e: res('erro', 'Assistir', f'o teste parou: {str(e)[:200]}')
     finally: await c.close()
 

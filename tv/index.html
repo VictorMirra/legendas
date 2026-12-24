@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Tradutor de Legendas na TV</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0a0a0c;color:#f2f2f4;font-family:Archivo,Arial,sans-serif;overflow:hidden}
+#w{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4vh 6vw}
+h1{font-size:4vw;margin:0 0 2vh}p{font-size:2.3vw;line-height:1.4;margin:1.5vh 0;color:#c9c9d0;max-width:75vw}
+#k,#g{font:700 4vw Arial,sans-serif;padding:.35em .6em;border-radius:.3em;border:.08em solid #55555e;background:#17171b;color:#fff}#k{width:5.6em;letter-spacing:.12em}#g{background:#c8102e;border-color:#c8102e}#k:focus,#g:focus{outline:.12em solid #ffe04a}
+#p{position:fixed;left:0;top:0;width:100%;height:100%;background:#000;display:none}video{width:100%;height:100%;object-fit:contain}
+#s{position:absolute;left:5%;right:5%;bottom:7%;text-align:center;pointer-events:none}#s span{display:inline;background:rgba(0,0,0,.62);color:#fff;font-size:3.3vw;line-height:1.45;padding:.1em .35em;white-space:pre-line;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 3vw Arial,sans-serif;padding:.8em 1.4em;border:0;border-radius:.5em;background:#c8102e;color:#fff;display:none}#b:focus{outline:.2em solid #ffe04a}
+@media(max-width:700px){h1{font-size:28px}p{font-size:17px;max-width:none}#k,#g{font-size:28px}}
+</style></head><body>
+<div id="w"><h1 id="h"></h1><p id="i"></p><form id="f" style="display:none"><input id="k" inputmode="numeric" maxlength="6" autocomplete="off" aria-labelledby="i"> <button id="g"></button></form></div>
+<div id="p"><video id="v" autoplay playsinline></video><div id="s"></div><button id="b"></button></div>
+<script>
+/* tela da TV: abre o link (/tv/?123456) e toca o que o celular ou o computador está mandando (WebRTC, direto entre os aparelhos) */
+(function(){
+var L=(navigator.language||'pt').slice(0,2),T={
+pt:['Assistir na TV','Digite o número que está no final do link:','Abrir','Este navegador da TV não consegue receber o vídeo. Use a opção de espelhar a tela, explicada no site.','Sem conexão. Tentando de novo…','Aperte OK para ligar o som','Conectando…','Link não encontrado. Confira o número e se a página do vídeo continua aberta no outro aparelho.','Este link já está aberto em outra tela.','O vídeo parou de ser enviado.'],
+es:['Ver en la TV','Escribe el número que está al final del enlace:','Abrir','El navegador de esta TV no puede recibir el video. Usa la opción de duplicar pantalla, explicada en el sitio.','Sin conexión. Intentando de nuevo…','Presiona OK para activar el sonido','Conectando…','Enlace no encontrado. Revisa el número y que la página del video siga abierta en el otro dispositivo.','Este enlace ya está abierto en otra pantalla.','El video dejó de enviarse.'],
+en:['Watch on TV','Type the number at the end of the link:','Open','This TV browser can’t receive the video. Use the screen mirroring option explained on the site.','No connection. Trying again…','Press OK to turn on the sound','Connecting…','Link not found. Check the number and that the video page is still open on the other device.','This link is already open on another screen.','The video is no longer being sent.']};
+document.documentElement.lang=T[L]?L:'en';T=T[L]||T.en;
+function $(i){return document.getElementById(i)}
+$('h').textContent=T[0];$('b').textContent=T[5];$('g').textContent=T[2];
+var v=$('v'),peer=null,conn=null,code=(location.search+location.hash).replace(/\D/g,'').slice(0,6),lock=null,beat=0,tries=0;
+function ask(msg){$('i').textContent=msg||T[1];$('f').style.display='block';$('k').value='';try{$('k').focus()}catch(e){}}
+function idle(msg){conn=null;v.srcObject=null;$('p').style.display='none';sub('');$('b').style.display='none';if(peer){peer.destroy();peer=null}if(lock){try{lock.release()}catch(e){}lock=null}ask(msg)}
+function sub(x,z){var s=$('s');s.innerHTML='';if(!x)return;var e=document.createElement('span');e.textContent=x;e.style.fontSize=(3.3*(z||100)/100)+'vw';s.appendChild(e)}
+function start(){
+  $('f').style.display='none';$('i').textContent=T[6];
+  var p=peer=new Peer(window.PEEROPT||{}),got=false;
+  setTimeout(function(){if(peer===p&&!got)idle(T[7])},25000);
+  p.on('open',function(){if(peer!==p||conn)return;var c=conn=p.connect('legendas-link-'+code,{reliable:true});beat=Date.now();
+    c.on('data',function(d){beat=Date.now();if(!d)return;if(d.t==='busy'){got=true;return idle(T[8])}if(d.t==='sub')sub(String(d.x||''),+d.z);if(d.t==='vivo')c.send({t:'vivo'})});
+    c.on('close',function(){if(conn===c)idle(T[9])})});
+  p.on('call',function(k){if(!conn||k.peer!==conn.peer){k.close();return}k.answer();
+    k.on('stream',function(m){if(v.srcObject===m)return;got=true;v.srcObject=m;$('p').style.display='block';var r=v.play();if(r&&r.catch)r.catch(function(){$('b').style.display='block';$('b').focus();v.muted=true;v.play()});
+      if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){lock=l}).catch(function(){})})});
+  p.on('error',function(e){if(peer!==p||got)return;if(e.type==='peer-unavailable')idle(T[7]);else if(e.type==='browser-incompatible')fail();else if(!conn){$('i').textContent=T[4];p.destroy();setTimeout(start,4000)}});
+}
+function go(){if(code.length===6)start();else ask()}
+$('f').onsubmit=function(e){e.preventDefault();var c=$('k').value.replace(/\D/g,'');if(c.length===6){code=c;start()}};
+$('b').onclick=function(){v.muted=false;v.play();this.style.display='none'};
+document.onkeydown=function(e){if($('b').style.display==='block'&&(e.keyCode===13||e.keyCode===32))$('b').onclick.call($('b'))};
+/* o aparelho avisa que está vivo a cada 3 s; sumiu por 15 s, encerra */
+setInterval(function(){if(conn&&Date.now()-beat>15000)idle(T[9])},3000);
+if(!window.RTCPeerConnection)return fail();
+var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=function(){if(window.Peer)go();else fail()};s.onerror=function(){$('i').textContent=T[4];setTimeout(function(){location.reload()},5000)};document.body.appendChild(s);
+})();
+</script></body></html>
