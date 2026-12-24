@@ -1829,7 +1829,7 @@ async function runOcr(){
   try{
     $('#ocrb').style.width='0%';
     if(PLAT.has(lang)&&!ocrSet.paddle){let eng=null;$('#ocrt').textContent=t('Baixando o leitor de texto (uns 11 MB, só na primeira vez)…');try{eng=await pocrStart()}catch(e){eng=null}
-      if(eng){const W=await loadWords(lang);prog();const rs=new Array(N);let nx=0;
+      if(eng){const W=await loadWords(lang);ocrSet.W=W;prog();const rs=new Array(N);let nx=0;
         const one=async()=>{while(nx<N&&!ocrStop){const k=nx++,it=items[k];let r={text:'',conf:0};
           try{const bm=await createImageBitmap(await it.get()),c=document.createElement('canvas');c.width=bm.width;c.height=bm.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0);const img=x.getImageData(0,0,c.width,c.height);
             let sL=0;for(let i=0;i<img.data.length;i+=64)sL+=img.data[i+1];const bright=sL/(img.data.length/64)>170;
@@ -1861,8 +1861,13 @@ function txtSim(a,b){a=a.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'');b=b.toLowe
   for(let i=1;i<=m;i++){const q=[i];for(let j=1;j<=n;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=q}return 1-p[n]/Math.max(m,n)}
 /* junta as leituras em falas, tira repetidas, junta pedaços e entrega o arquivo */
 function ocrFinish(rs,lang){
+    /* duas falas parecidas e bem lidas ("Where is he going?" / "Where is she going?") são falas diferentes: ficam as duas */
+    const nz=x=>deacc(x.toLowerCase()).replace(/[^\p{L}\p{N}]+/gu,' ').trim(),WF=ocrSet&&ocrSet.W&&ocrSet.W.F,tk=x=>x.toLowerCase().match(/[\p{L}\p{N}]+(?:['’]\p{L}+)*/gu)||[],
+      /* a palavra que muda precisa existir no dicionário; se não existe ("voc"), é erro de leitura da mesma fala */
+      real=(a,b)=>{if(!WF)return true;const A=tk(a),B=tk(b);return[...A.filter(w=>!B.includes(w)),...B.filter(w=>!A.includes(w))].every(w=>/['’\d]/.test(w)||(WF.get(w)||0)>=300)},
+      twoReal=(a,ca,b,cb)=>nz(a)!==nz(b)&&Math.min(ca||0,cb||0)>=92&&real(a,b);
     const cues=[];rs.forEach(it=>{const x=it.text;if(!it.keep)return;const L=cues[cues.length-1];
-      if(L&&it.s-L.e<400&&(L.text===x||txtSim(L.text,x)>=.85)){if((it.conf||0)>(L.cf||0)&&it.e-it.s>L.e-L.s){L.text=x;L.cf=it.conf}L.e=Math.max(L.e,it.e);if(it.doubt)L.rv='ocr';else if(L.rv&&it.conf>=95&&L.text===x)delete L.rv;return}
+      if(L&&it.s-L.e<400&&(L.text===x||txtSim(L.text,x)>=.85&&!twoReal(L.text,L.cf,x,it.conf))){if((it.conf||0)>(L.cf||0)&&it.e-it.s>L.e-L.s){L.text=x;L.cf=it.conf}L.e=Math.max(L.e,it.e);if(it.doubt)L.rv='ocr';else if(L.rv&&it.conf>=95&&L.text===x)delete L.rv;return}
       const c={s:Math.round(it.s),e:Math.round(it.e),text:x,cf:it.conf||0};if(it.doubt)c.rv='ocr';cues.push(c)});
 
 
@@ -1873,6 +1878,9 @@ function ocrFinish(rs,lang){
     /* pedaço curto e lido com pouca certeza, parecido com o vizinho mais confiável: vira parte dele */
     for(let i=0;i<cues.length;i++){const c=cues[i];if(c.e-c.s>=900||(c.cf||0)>=92)continue;const nb=[cues[i+1],cues[i-1]].filter(o=>o&&Math.abs((o.s>c.s?o.s-c.e:c.s-o.e))<150&&(o.cf||0)>=(c.cf||0)&&txtSim(o.text,c.text)>=.5).sort((a,b)=>(b.cf||0)-(a.cf||0))[0];
       if(nb){nb.s=Math.min(nb.s,c.s);nb.e=Math.max(nb.e,c.e);cues.splice(i,1);i--}}
+    /* a mesma fala cortada em pedaços por um fundo agitado, com um buraco no meio: junta e fica com a leitura mais segura */
+    for(let i=0;i+1<cues.length;i++){const p=cues[i],q=cues[i+1],a=p.e-p.s,b=q.e-q.s;if(q.s-p.e>=1300||Math.min(a,b)>=2600||Math.min(p.text.length,q.text.length)<12||txtSim(p.text,q.text)<.6)continue;if(twoReal(p.text,p.cf,q.text,q.cf))continue;
+      const d=(p.cf||0)-(q.cf||0),w=Math.abs(d)<2?(a>=b?p:q):d>0?p:q;cues.splice(i,2,{...w,s:p.s,e:q.e});i--}
     cues.forEach(c=>{delete c.cf});
     if(!cues.length)throw{code:'empty'};
     const doc={fmt:'srt',cues},body=W.srt(doc,cues,cues.map(c=>c.text));
@@ -2047,7 +2055,7 @@ async function runVideo(){
     if(ocrStop)throw{code:'cancelled'};if(!segs.length)throw{code:'nosub'}}
   catch(e){ocrBusy=false;go.disabled=false;$('#ocrp').hidden=true;const m=$('#ocrm');m.textContent=e&&e.code==='cancelled'?t('Leitura interrompida.'):e&&e.code==='nosub'?t('Não achei legendas nessa área do vídeo. Confira se a área amarela cobre a legenda.'):t('Este navegador não conseguiu abrir o vídeo. Tente um arquivo MP4 ou WebM (MKV costuma abrir no Chrome).');m.classList.toggle('err',!(e&&e.code==='cancelled'));return}
   const base=ovName.replace(/\.[^.]+$/,'')||'legenda-do-video';
-  if(eng){ocrSet={items:[],base,paddle:1};const W=await Wp;const tot=segs.length;
+  if(eng){ocrSet={items:[],base,paddle:1};const W=await Wp;ocrSet.W=W;const tot=segs.length;
     const tick=()=>{const k=Math.min(tot,nread);$('#ocrb').style.width=(k/tot*100)+'%';$('#ocrt').textContent=t('Terminando a leitura: {a} de {b}',{a:fmtN(k),b:fmtN(tot)})};tick();const tm=setInterval(tick,400);
     try{const rs=[];for(const sg of segs){if(ocrStop)throw{code:'cancelled'};rs.push(ocrFix(sg,await sg.res,lang,W))}clearInterval(tm);ocrFinish(rs,lang)}
     catch(e){clearInterval(tm);const m=$('#ocrm');m.textContent=e&&e.code==='cancelled'?t('Leitura interrompida.'):e&&e.code==='empty'?t('Não consegui ler texto nessas imagens.'):t('Não foi possível ler as imagens. Verifique a internet e tente de novo.');m.classList.toggle('err',!(e&&e.code==='cancelled'))}
