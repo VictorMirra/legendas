@@ -18,9 +18,9 @@ h1{font-size:4vw;margin:0 0 2vh}p{font-size:2.3vw;line-height:1.4;margin:1.5vh 0
 /* tela da TV: abre o link (/tv/?123456) e toca o que o celular ou o computador está mandando (WebRTC, direto entre os aparelhos) */
 (function(){
 var L=(navigator.language||'pt').slice(0,2),T={
-pt:['Assistir na TV','Digite o número que está no final do link:','Abrir','Este navegador da TV não consegue receber o vídeo. Use a opção de espelhar a tela, explicada no site.','Sem conexão. Tentando de novo…','Aperte OK para ligar o som','Conectando…','Link não encontrado. Confira o número e se a página do vídeo continua aberta no outro aparelho.','Este link já está aberto em outra tela.','O vídeo parou de ser enviado.'],
-es:['Ver en la TV','Escribe el número que está al final del enlace:','Abrir','El navegador de esta TV no puede recibir el video. Usa la opción de duplicar pantalla, explicada en el sitio.','Sin conexión. Intentando de nuevo…','Presiona OK para activar el sonido','Conectando…','Enlace no encontrado. Revisa el número y que la página del video siga abierta en el otro dispositivo.','Este enlace ya está abierto en otra pantalla.','El video dejó de enviarse.'],
-en:['Watch on TV','Type the number at the end of the link:','Open','This TV browser can’t receive the video. Use the screen mirroring option explained on the site.','No connection. Trying again…','Press OK to turn on the sound','Connecting…','Link not found. Check the number and that the video page is still open on the other device.','This link is already open on another screen.','The video is no longer being sent.']};
+pt:['Assistir na TV','Digite o número que está no final do link:','Abrir','Este navegador da TV não consegue receber o vídeo. Use a opção de espelhar a tela, explicada no site.','Sem conexão. Tentando de novo…','Aperte OK para ligar o som','Conectando…','Link não encontrado. Confira o número e se a página do vídeo continua aberta no outro aparelho.','Este link vale para uma tela só e já foi aberto em outra. Para ver aqui, gere um link novo no site.','O vídeo parou de ser enviado.'],
+es:['Ver en la TV','Escribe el número que está al final del enlace:','Abrir','El navegador de esta TV no puede recibir el video. Usa la opción de duplicar pantalla, explicada en el sitio.','Sin conexión. Intentando de nuevo…','Presiona OK para activar el sonido','Conectando…','Enlace no encontrado. Revisa el número y que la página del video siga abierta en el otro dispositivo.','Este enlace vale para una sola pantalla y ya se abrió en otra. Para verlo aquí, genera un enlace nuevo en el sitio.','El video dejó de enviarse.'],
+en:['Watch on TV','Type the number at the end of the link:','Open','This TV browser can’t receive the video. Use the screen mirroring option explained on the site.','No connection. Trying again…','Press OK to turn on the sound','Connecting…','Link not found. Check the number and that the video page is still open on the other device.','This link works on one screen only and was already opened on another. To watch here, create a new link on the site.','The video is no longer being sent.']};
 document.documentElement.lang=T[L]?L:'en';T=T[L]||T.en;
 function $(i){return document.getElementById(i)}
 $('h').textContent=T[0];$('b').textContent=T[5];$('g').textContent=T[2];
@@ -32,18 +32,23 @@ setInterval(stats,3000);
 function ask(msg){$('i').textContent=msg||T[1];$('f').style.display='block';$('k').value='';try{$('k').focus()}catch(e){}}
 function idle(msg){endFile();conn=null;v.srcObject=null;$('p').style.display='none';sub('');$('b').style.display='none';if(peer){peer.destroy();peer=null}if(lock){try{lock.release()}catch(e){}lock=null}ask(msg)}
 function sub(x,z){var s=$('s');s.innerHTML='';if(!x)return;var e=document.createElement('span');e.textContent=x;e.style.fontSize=(3.3*(z||100)/100)+'vw';s.appendChild(e)}
+/* número sorteado que identifica esta tela: o link fica preso à primeira que abrir */
+function key(){var k='';try{k=localStorage.getItem('tela')||''}catch(e){}if(!k)k=(document.cookie.match(/(?:^|; )tela=(\w+)/)||[])[1]||'';if(!k){k=Math.random().toString(36).slice(2)+Date.now().toString(36);try{localStorage.setItem('tela',k)}catch(e){}document.cookie='tela='+k+';max-age=31536000;path='+location.pathname;try{if(localStorage.getItem('tela')!==k&&document.cookie.indexOf(k)<0)k=''}catch(e){if(document.cookie.indexOf(k)<0)k=''}}return k}
+/* o serviço que apresenta os aparelhos às vezes demora: tenta mais 2 vezes antes de dizer que não achou */
+var tries=0;
+function retry(){if(++tries>2){tries=0;return idle(T[7])}var p=peer;peer=conn=null;if(p)p.destroy();setTimeout(function(){if(!peer)start()},1500)}
 function start(){
   $('f').style.display='none';$('i').textContent=T[6];
   var p=peer=new Peer(window.PEEROPT||{}),got=false;
-  setTimeout(function(){if(peer===p&&!got)idle(T[7])},25000);
-  p.on('open',function(){if(peer!==p||conn)return;var c=conn=p.connect('legendas-link-'+code,{reliable:true});beat=Date.now();
-    c.on('open',function(){raws=[];for(var n=0;n<NC;n++)setTimeout(function(){addRaw(p)},n<2?0:n*250)});
+  setTimeout(function(){if(peer===p&&!got&&!(conn&&conn.open))retry()},12000);
+  p.on('open',function(){if(peer!==p||conn)return;var c=conn=p.connect('legendas-link-'+code,{reliable:true,metadata:{k:key()}});beat=Date.now();
+    c.on('open',function(){tries=0;raws=[];for(var n=0;n<NC;n++)setTimeout(function(){addRaw(p)},n<2?0:n*250)});
     c.on('data',function(d){beat=Date.now();if(!d)return;if(d.t==='file'){got=true;return startFile(d)}if(d.t==='ix'&&F){for(var j=0;j<d.l.length;j++){F.T[d.from+j]=d.l[j][0];F.N[d.from+j]=d.l[j][1]}F.done=!!d.done;F.sp=d.sp||0;return}if(d.t==='subs'&&F){F.subs=d.l;F.z=d.z;F.shown=null;return}if(d.t==='cmd'&&F){F.want=!d.paused;if(d.pos>=0)seek(d.pos);else again();return}if(d.t==='aovivo'){endFile();return}if(d.t==='busy'){got=true;return idle(T[8])}if(d.t==='sub')(function(x,z,c){setTimeout(function(){if(conn===c)sub(x,z)},wait)})(String(d.x||''),+d.z,conn);if(d.t==='vivo')c.send({t:'vivo'})});
     c.on('close',function(){if(conn===c)idle(T[9])})});
   p.on('call',function(k){if(!conn||k.peer!==conn.peer){k.close();return}endFile();k.answer(undefined,{sdpTransform:function(x){return x.replace(/(a=fmtp:\d+ [^\r\n]*profile-level-id[^\r\n]*)/g,'$1;x-google-start-bitrate=3000;x-google-min-bitrate=1200')}});pc=k.peerConnection;last=null;wait=0;buf();
     k.on('stream',function(m){if(v.srcObject===m)return;got=true;buf();setTimeout(stats,700);setTimeout(stats,1700);v.srcObject=m;$('p').style.display='block';var r=v.play();if(r&&r.catch)r.catch(function(){$('b').style.display='block';$('b').focus();v.muted=true;v.play()});
       if(navigator.wakeLock)navigator.wakeLock.request('screen').then(function(l){lock=l}).catch(function(){})})});
-  p.on('error',function(e){if(peer!==p||got)return;if(e.type==='peer-unavailable')idle(T[7]);else if(e.type==='browser-incompatible')fail();else if(!conn){$('i').textContent=T[4];p.destroy();setTimeout(start,4000)}});
+  p.on('error',function(e){if(peer!==p||got)return;if(e.type==='peer-unavailable')retry();else if(e.type==='browser-incompatible')fail();else if(!conn){$('i').textContent=T[4];p.destroy();setTimeout(start,4000)}});
 }
 /* ---- arquivo original: baixa os pedaços do filme por várias conexões, guarda na TV (disco do navegador, se houver) e toca com o chip de vídeo ---- */
 var F=null,NC=6,raws=[],X={pt:['Carregando','Começa em cerca de {n} min','Começa em instantes','Aperte OK para começar já','Preparando o filme para esta TV…'],es:['Cargando','Empieza en unos {n} min','Empieza en instantes','Presiona OK para empezar ya','Preparando la película para esta TV…'],en:['Loading','Starts in about {n} min','Starts in a moment','Press OK to start now','Preparing the movie for this TV…']};X=X[document.documentElement.lang]||X.en;
@@ -124,7 +129,7 @@ function seek(x){var f=F;if(f.tc&&f.T.length&&(x<f.T[0]-1||!f.done&&x>f.T[f.T.le
 function cue(){var f=F,x=v.currentTime,L=f.subs,o='';if(f.go==null)for(var i=0;i<L.length;i++){if(L[i][0]>x)break;if(L[i][1]>x)o+=(o?'\n':'')+L[i][2]}if(o!==f.shown){f.shown=o;sub(o,f.z)}}
 function again(){if(F.want&&v.ended&&F.go==null)seek(0);else pump()}
 function keyF(e){var k=e.keyCode;if(!F)return;if(k===13||k===32||k===415||k===19||k===10252){if(F.load&&F.want&&k!==19){F.force=true;calc();pump()}else{F.want=k===415?true:k===19?false:!F.want;again()}}else if(k===37||k===412)seek(pos()-10);else if(k===39||k===417)seek(pos()+10);else return;F.rp();e.preventDefault()}
-function go(){if(code.length===6)start();else ask()}
+function go(){tries=0;if(code.length===6)start();else ask()}
 $('f').onsubmit=function(e){e.preventDefault();var c=$('k').value.replace(/\D/g,'');if(c.length===6){code=c;start()}};
 $('b').onclick=function(){v.muted=false;if(!F)v.play();this.style.display='none'};
 document.onkeydown=function(e){if($('b').style.display!=='block')return keyF(e);if($('b').style.display==='block'&&(e.keyCode===13||e.keyCode===32))$('b').onclick.call($('b'))};

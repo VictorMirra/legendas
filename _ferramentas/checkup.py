@@ -362,6 +362,13 @@ async def assistir(b):
             tv = await c.new_page(); await tv.goto(BASE + 'tv/?' + cod); await pg.bring_to_front()
             await tv.wait_for_function("document.querySelector('#v').videoWidth>0&&/Will/.test(document.querySelector('#s').textContent)", timeout=30000)
             res('ok', 'Link para a TV', 'outra tela abre o link e recebe vídeo e legenda')
+            # o link vale para uma tela só: um segundo aparelho tem que ser recusado
+            c2, t2 = await new_page(b, 1280, 720)
+            try:
+                await t2.goto(BASE + 'tv/?' + cod); await t2.wait_for_function("/tela só|one screen/.test(document.querySelector('#i').textContent)", timeout=25000)
+                res('ok', 'Link de uma tela só', 'a segunda tela é recusada')
+            except Exception: res('erro', 'Link de uma tela só', 'a segunda tela não foi recusada')
+            finally: await c2.close()
             # filme longo (20 min): precisa ir na qualidade original até o fim, sem cair no modo ao vivo
             lg = f'{D}/longo.mp4'
             if not os.path.exists(lg): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=24:d=1200', '-f', 'lavfi', '-i', 'sine=440:d=1200', '-c:v', 'libx264', '-preset', 'ultrafast', '-g', '48', '-b:v', '300k', '-c:a', 'aac', '-b:a', '64k', lg])
