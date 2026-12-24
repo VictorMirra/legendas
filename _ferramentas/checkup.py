@@ -323,6 +323,7 @@ async def main():
 
         await embutida(b)
         await assistir(b)
+        await termos(b)
         if not A.rapido: await video_ocr(b); await audio(b)
         await b.close()
 
@@ -341,6 +342,19 @@ async def embutida(b):
         ok = open(await (await dl.value).path(), encoding='utf-8').read().strip() == NOMES.strip()
         res('ok' if ok else 'erro', 'Legenda embutida', 'sai do MKV idêntica à original' if ok else 'saiu diferente da original')
     except Exception as e: res('erro', 'Legenda embutida', f'o teste parou: {str(e)[:200]}')
+    finally: await c.close()
+
+async def termos(b):
+    """a página de termos abre nos 3 idiomas e o site aponta para ela"""
+    c, pg = await new_page(b, 390, 844, True)
+    try:
+        ok = []
+        for pag, L, tx in (('', 'pt', 'Termos de uso'), ('en/', 'en', 'Terms of use'), ('es/', 'es', 'Términos de uso')):
+            await pg.goto(BASE + pag + 'index.html'); await pg.wait_for_timeout(600)
+            h = await pg.get_attribute('footer a.tml', 'href'); await pg.goto(BASE + 'termos/' + h[h.index('?'):])
+            ok.append(h.endswith('l=' + L) and tx in await pg.inner_text('main.on h1') and await pg.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+        res('ok' if all(ok) and not pg._errs else 'erro', 'Termos de uso', 'página abre em PT, EN e ES e o rodapé leva até ela' if all(ok) else f'com problema: {ok}')
+    except Exception as e: res('erro', 'Termos de uso', f'o teste parou: {str(e)[:200]}')
     finally: await c.close()
 
 async def assistir(b):
