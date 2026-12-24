@@ -423,6 +423,9 @@ TR=[
 ("travadas: {n}", "stalls: {n}", "trabas: {n}"),
 ("quadros perdidos: {n}%", "dropped frames: {n}%", "cuadros perdidos: {n}%"),
 ("Este filme é pesado para o seu Wi-Fi: levaria uns {n} min para começar sem travar. Uma versão mais leve (1080p) ou a TV ligada por cabo resolve.", "This movie is heavy for your Wi-Fi: it would take about {n} min to start without stuttering. A lighter version (1080p) or a wired TV fixes it.", "Esta película es pesada para tu Wi-Fi: tardaría unos {n} min en empezar sin trabarse. Una versión más ligera (1080p) o la TV conectada por cable lo resuelve."),
+("A TV não abre o formato original. Convertendo para Full HD…", "The TV can't open the original format. Converting to Full HD…", "La TV no abre el formato original. Convirtiendo a Full HD…"),
+("Passando na TV em {n}p, convertido para um formato que ela abre. Deixe esta página aberta e controle por aqui.", "Playing on the TV in {n}p, converted to a format it can open. Keep this page open and control it from here.", "Reproduciendo en la TV en {n}p, convertido a un formato que ella abre. Deja esta página abierta y contrólala desde aquí."),
+("modo ao vivo", "live mode", "modo en vivo"),
 # dynamic
 ("Mais usados","Most used","Más usados"),("Todos os idiomas","All languages","Todos los idiomas"),
 ("Detectar automaticamente","Detect automatically","Detectar automáticamente"),

@@ -362,6 +362,15 @@ async def assistir(b):
             tv = await c.new_page(); await tv.goto(BASE + 'tv/?' + cod); await pg.bring_to_front()
             await tv.wait_for_function("document.querySelector('#v').videoWidth>0&&/Will/.test(document.querySelector('#s').textContent)", timeout=30000)
             res('ok', 'Link para a TV', 'outra tela abre o link e recebe vídeo e legenda')
+            # filme longo (20 min): precisa ir na qualidade original até o fim, sem cair no modo ao vivo
+            lg = f'{D}/longo.mp4'
+            if not os.path.exists(lg): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=24:d=1200', '-f', 'lavfi', '-i', 'sine=440:d=1200', '-c:v', 'libx264', '-preset', 'ultrafast', '-g', '48', '-b:v', '300k', '-c:a', 'aac', '-b:a', '64k', lg])
+            await pg.set_input_files('#wvi', [lg]); await pg.wait_for_function("/original/.test(document.querySelector('#tvm').textContent)", timeout=60000)
+            await pg.evaluate("(()=>{const r=document.querySelector('#wrs');r.value=1150;r.dispatchEvent(new Event('change'))})()")
+            try:
+                await tv.wait_for_function("(()=>{const v=document.querySelector('#v');return v.currentTime>1152&&!v.srcObject})()", timeout=60000)
+                res('ok', 'Filme longo na TV', '20 min na qualidade original, pulando para o fim')
+            except Exception: res('erro', 'Filme longo na TV', 'não foi na qualidade original: ' + (await pg.inner_text('#tvm') + ' ' + await pg.inner_text('#tvd'))[:200])
         except Exception as e: res('aviso', 'Link para a TV', f'não conectou (o serviço PeerJS, que apresenta os aparelhos, pode estar fora): {str(e)[:120]}')
     except Exception as e: res('erro', 'Assistir', f'o teste parou: {str(e)[:200]}')
     finally: await c.close()
