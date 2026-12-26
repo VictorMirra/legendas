@@ -363,6 +363,8 @@ async def assistir(b):
     if not os.path.exists(mkv): res('aviso', 'Assistir', 'sem vídeo de teste: pulei'); return
     mp4 = f'{D}/assistir.mp4'; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', mkv, '-map', '0:v', '-pix_fmt', 'yuv420p', mp4])
     c, pg = await new_page(b, 390, 844, True)
+    # guarda as conexões para poder derrubar de propósito mais adiante
+    await pg.add_init_script("(()=>{const O=RTCPeerConnection;window.__p=[];window.RTCPeerConnection=function(...a){const p=new O(...a);__p.push(p);return p};RTCPeerConnection.prototype=O.prototype;RTCPeerConnection.generateCertificate=O.generateCertificate})()")
     try:
         await pg.goto(BASE + 'index.html'); await pg.wait_for_timeout(800)
         await pg.set_input_files('#wsi', [f'{D}/teste.srt']); await pg.set_input_files('#wvi', [mp4])
@@ -392,6 +394,13 @@ async def assistir(b):
             try:
                 await tv.wait_for_function("(()=>{const v=document.querySelector('#v');return v.currentTime>1152&&!v.srcObject})()", timeout=60000)
                 res('ok', 'Filme longo na TV', '20 min na qualidade original, pulando para o fim')
+                aqui = await pg.evaluate("(()=>{const w=document.querySelector('#wv');return !w.hidden&&!w.paused?w.currentTime:-9})()"); la = await tv.evaluate("document.querySelector('#v').currentTime")
+                res('ok' if abs(aqui - la) < 1.5 else 'erro', 'Duas telas juntas', f'o vídeo passa na TV e aqui, com {abs(aqui - la):.1f} s de diferença' if aqui >= 0 else 'o vídeo não está tocando aqui junto com a TV')
+                # conexão derrubada: a TV continua com o que tem guardado e volta sozinha
+                await pg.evaluate("__p.forEach(p=>p.close())"); await pg.wait_for_timeout(6000); t1 = await tv.evaluate("document.querySelector('#v').currentTime")
+                try: await pg.wait_for_function("/original/.test(document.querySelector('#tvm').textContent)", timeout=45000); volta = True
+                except Exception: volta = False
+                res('ok' if t1 > la + 3 and volta else 'erro', 'Conexão que cai', 'a TV segue tocando e reconecta sozinha' if t1 > la + 3 and volta else f'a TV parou ou não voltou ({la:.0f} -> {t1:.0f} s, voltou: {volta})')
             except Exception: res('erro', 'Filme longo na TV', 'não foi na qualidade original: ' + (await pg.inner_text('#tvm') + ' ' + await pg.inner_text('#tvd'))[:200])
         except Exception as e: res('aviso', 'Link para a TV', f'não conectou (o serviço PeerJS, que apresenta os aparelhos, pode estar fora): {str(e)[:120]}')
     except Exception as e: res('erro', 'Assistir', f'o teste parou: {str(e)[:200]}')
