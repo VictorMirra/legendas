@@ -13,7 +13,7 @@ import argparse, asyncio, datetime, functools, http.server, io, json, os, re, sh
 from urllib.parse import urljoin
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-SITE = 'https://victormirra.github.io/legendas/'
+SITE = 'https://tradutordelegendas.com.br/'
 ap = argparse.ArgumentParser()
 ap.add_argument('--site', default=SITE, help='endereço do site ou pasta do repositório')
 ap.add_argument('--rapido', action='store_true')
@@ -51,7 +51,7 @@ for L, p in PAGES.items():
 if html: res('ok', 'Páginas', 'PT, EN e ES abrem' if len(html) == 3 else f'só abriram: {", ".join(html)}')
 for L, s in html.items():
     falta = [n for n, rx in [('título', r'<title>[^<]{10,}</title>'), ('descrição', r'<meta name="description" content="[^"]{50,}"'),
-                             ('canonical', r'<link rel="canonical" href="https://victormirra\.github\.io/legendas/'),
+                             ('canonical', r'<link rel="canonical" href="https://tradutordelegendas\.com\.br/'),
                              ('hreflang', r'hreflang="x-default"'), ('Search Console', r'name="google-site-verification"')] if not re.search(rx, s)]
     if falta: res('erro', 'Google (SEO)', f'{L.upper()} sem: {", ".join(falta)}')
 if html and not any(a == 'Google (SEO)' for _, a, _ in R): res('ok', 'Google (SEO)', 'título, descrição, canonical, hreflang e verificação nas 3 páginas')
@@ -115,7 +115,7 @@ except Exception as e: res('aviso', 'Inglês/espanhol', f'não consegui ler o di
 links = sorted(set(re.findall(r'<a\b[^>]*\bhref="(https?://[^"#]+)"', src)))
 quebrados = []
 for u in links:
-    if 'victormirra.github.io' in u: continue
+    if 'victormirra.github.io' in u or 'tradutordelegendas.com.br' in u: continue
     r = get(u, allow_redirects=True)
     code = getattr(r, 'status_code', None)
     if code is None or code >= 400 and code not in (401, 403, 405, 429): quebrados.append(f'{u} ({code or r})')
@@ -357,7 +357,7 @@ async def termos(b):
         ruins = []
         for pag in ('', 'en/', 'es/', 'tv/', 'termos/'):
             await pg.goto(BASE + pag + 'index.html'); im = await pg.get_attribute('meta[property="og:image"]', 'content')
-            r = await pg.request.get(BASE + im.split('/legendas/')[-1])
+            r = await pg.request.get(BASE + im.replace(SITE, ''))
             if not r.ok or 'image/jpeg' not in r.headers.get('content-type', '') or len(await r.body()) > 300000: ruins.append(pag or 'início')
         res('erro' if ruins else 'ok', 'Cartão do link', 'sem imagem em: ' + ', '.join(ruins) if ruins else 'todas as páginas têm imagem ao compartilhar')
         res('ok' if all(ok) and not pg._errs else 'erro', 'Termos de uso', 'página abre em PT, EN e ES e o rodapé leva até ela' if all(ok) else f'com problema: {ok}')

@@ -17,7 +17,7 @@ Site gratuito para traduzir e editar arquivos de legenda direto no navegador.
 
 ## Uso permitido
 
-Esta é uma ferramenta. O site não oferece, não hospeda e não indica filmes, séries, vídeos ou legendas de terceiros, e não retira proteção de arquivos. Use com material seu, de licença livre ou que você tem direito de usar. Regras completas em [Termos de uso e privacidade](https://victormirra.github.io/legendas/termos/).
+Esta é uma ferramenta. O site não oferece, não hospeda e não indica filmes, séries, vídeos ou legendas de terceiros, e não retira proteção de arquivos. Use com material seu, de licença livre ou que você tem direito de usar. Regras completas em [Termos de uso e privacidade](https://tradutordelegendas.com.br/termos/).
 
 O site inteiro está em `index.html`. Para trocar a chave Pix da seção de doação, edite a linha `const PIX={...}` no fim do arquivo.
 

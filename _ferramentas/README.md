@@ -11,3 +11,7 @@ O GitHub Pages ignora pastas que começam com `_`, então nada daqui aparece no 
 | `checkup.py` | O geralzão: confere páginas, links, doação, celular, idiomas e testa cada ferramenta. `--site ..` testa a pasta antes de publicar; `--rapido` pula vídeo e áudio. |
 
 Fonte única do site: o `index.html` da raiz. O contador de visitas é sempre simulado nos testes.
+
+## Endereço
+
+O site atende em https://tradutordelegendas.com.br/ (Registro.br, renovar todo dia 26/12). O arquivo `CNAME` liga o domínio ao GitHub Pages: não apague. No Registro.br, a zona DNS tem 4 registros A (185.199.108.153 a 185.199.111.153), 4 AAAA (2606:50c0:8000::153 a 8003::153) e o CNAME `www` para `victormirra.github.io`. O endereço antigo (victormirra.github.io/legendas) redireciona para o novo.

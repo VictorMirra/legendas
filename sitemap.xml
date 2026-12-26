@@ -1,31 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://victormirra.github.io/legendas/</loc>
+    <loc>https://tradutordelegendas.com.br/</loc>
     <lastmod>2026-12-26</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://victormirra.github.io/legendas/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://victormirra.github.io/legendas/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://victormirra.github.io/legendas/es/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://victormirra.github.io/legendas/en/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tradutordelegendas.com.br/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tradutordelegendas.com.br/en/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tradutordelegendas.com.br/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tradutordelegendas.com.br/en/"/>
   </url>
   <url>
-    <loc>https://victormirra.github.io/legendas/en/</loc>
+    <loc>https://tradutordelegendas.com.br/en/</loc>
     <lastmod>2026-12-26</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://victormirra.github.io/legendas/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://victormirra.github.io/legendas/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://victormirra.github.io/legendas/es/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://victormirra.github.io/legendas/en/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tradutordelegendas.com.br/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tradutordelegendas.com.br/en/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tradutordelegendas.com.br/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tradutordelegendas.com.br/en/"/>
   </url>
   <url>
-    <loc>https://victormirra.github.io/legendas/es/</loc>
+    <loc>https://tradutordelegendas.com.br/es/</loc>
     <lastmod>2026-12-26</lastmod>
-    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://victormirra.github.io/legendas/"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://victormirra.github.io/legendas/en/"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://victormirra.github.io/legendas/es/"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://victormirra.github.io/legendas/en/"/>
+    <xhtml:link rel="alternate" hreflang="pt-BR" href="https://tradutordelegendas.com.br/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://tradutordelegendas.com.br/en/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://tradutordelegendas.com.br/es/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://tradutordelegendas.com.br/en/"/>
   </url>
   <url>
-    <loc>https://victormirra.github.io/legendas/termos/</loc>
+    <loc>https://tradutordelegendas.com.br/termos/</loc>
     <lastmod>2026-12-26</lastmod>
   </url>
 </urlset>

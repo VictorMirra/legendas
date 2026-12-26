@@ -14,7 +14,7 @@ from dicionario import TR
 
 OUT = os.path.dirname(AQUI)
 SRC = os.path.join(OUT, 'index.html')
-SITE = 'https://victormirra.github.io/legendas/'
+SITE = 'https://tradutordelegendas.com.br/'
 URL = {'pt': SITE, 'en': SITE + 'en/', 'es': SITE + 'es/'}
 HL = {'pt': 'pt-BR', 'en': 'en', 'es': 'es'}
 OGL = {'pt': 'pt_BR', 'en': 'en_US', 'es': 'es_ES'}
