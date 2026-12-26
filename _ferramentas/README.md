@@ -15,3 +15,5 @@ Fonte única do site: o `index.html` da raiz. O contador de visitas é sempre si
 ## Endereço
 
 O site atende em https://tradutordelegendas.com.br/ (Registro.br, renovar todo dia 26/12). O arquivo `CNAME` liga o domínio ao GitHub Pages: não apague. No Registro.br, a zona DNS tem 4 registros A (185.199.108.153 a 185.199.111.153), 4 AAAA (2606:50c0:8000::153 a 8003::153) e o CNAME `www` para `victormirra.github.io`. O endereço antigo (victormirra.github.io/legendas) redireciona para o novo.
+
+O arquivo `google546f424ea41d18e2.html` prova ao Google Search Console que o site é seu: não apague.
