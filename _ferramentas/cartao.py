@@ -67,4 +67,4 @@ async def main():
         for n, r in ((180, 0), (48, 14)):  # celular (o sistema arredonda) e abas antigas
             await g.set_viewport_size({'width': n, 'height': n}); await g.set_content(f'<style>*{{margin:0}}svg{{display:block;width:{n}px}}</style>' + ICON.format(r=r)); await g.screenshot(path=f'{R}/img/icone-{n}.png', omit_background=True)
         await b.close()
-asyncio.run(main())
+if __name__ == '__main__': asyncio.run(main())

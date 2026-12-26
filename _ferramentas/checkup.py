@@ -384,6 +384,9 @@ async def assistir(b):
             await pg.evaluate("(()=>{const w=document.querySelector('#wv');w.loop=true;w.pause();w.currentTime=0.5})()")
             tv = await c.new_page(); await tv.goto(BASE + 'tv/?' + cod); await pg.bring_to_front()
             await tv.wait_for_function("document.querySelector('#v').videoWidth>0&&/Will/.test(document.querySelector('#s').textContent)", timeout=30000)
+            # a abertura (cena de cinema) tem que sair da frente quando o filme começa
+            try: await tv.wait_for_function("document.body.className===''&&getComputedStyle(document.querySelector('#cn')).display==='none'", timeout=8000); res('ok', 'Abertura na TV', 'a cena aparece ao carregar e some quando o filme começa')
+            except Exception: res('erro', 'Abertura na TV', 'a cena ficou na frente do filme')
             res('ok', 'Link para a TV', 'outra tela abre o link e recebe vídeo e legenda')
             # o link vale para uma tela só: um segundo aparelho tem que ser recusado
             c2, t2 = await new_page(b, 1280, 720)
