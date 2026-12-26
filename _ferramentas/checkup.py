@@ -353,6 +353,13 @@ async def termos(b):
             await pg.goto(BASE + pag + 'index.html'); await pg.wait_for_timeout(600)
             h = await pg.get_attribute('footer a.tml', 'href'); await pg.goto(BASE + 'termos/' + h[h.index('?'):])
             ok.append(h.endswith('l=' + L) and tx in await pg.inner_text('main.on h1') and await pg.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+        # cartão do link compartilhado: cada página tem imagem própria e ela abre
+        ruins = []
+        for pag in ('', 'en/', 'es/', 'tv/', 'termos/'):
+            await pg.goto(BASE + pag + 'index.html'); im = await pg.get_attribute('meta[property="og:image"]', 'content')
+            r = await pg.request.get(BASE + im.split('/legendas/')[-1])
+            if not r.ok or 'image/jpeg' not in r.headers.get('content-type', '') or len(await r.body()) > 300000: ruins.append(pag or 'início')
+        res('erro' if ruins else 'ok', 'Cartão do link', 'sem imagem em: ' + ', '.join(ruins) if ruins else 'todas as páginas têm imagem ao compartilhar')
         res('ok' if all(ok) and not pg._errs else 'erro', 'Termos de uso', 'página abre em PT, EN e ES e o rodapé leva até ela' if all(ok) else f'com problema: {ok}')
     except Exception as e: res('erro', 'Termos de uso', f'o teste parou: {str(e)[:200]}')
     finally: await c.close()

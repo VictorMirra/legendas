@@ -32,6 +32,12 @@ for L in TITLE:
     assert len(DESC[L]) <= 160, (L, len(DESC[L]))
 
 
+# texto curto do cartão que aparece quando o link é compartilhado (a imagem é feita em cartao.py)
+CARD = {'pt': ('Tradutor de Legendas', 'Traduza, sincronize e assista com legenda. Grátis e sem cadastro.', 'Cena de pôr do sol com a legenda: Traduza suas legendas'),
+        'en': ('Subtitle Translator', 'Translate, sync and watch with subtitles. Free, no sign-up.', 'Sunset scene with the subtitle: Translate your subtitles'),
+        'es': ('Traductor de Subtítulos', 'Traduce, sincroniza y mira con subtítulos. Gratis y sin registro.', 'Escena de atardecer con el subtítulo: Traduce tus subtítulos')}
+
+
 def seo(L):
     e = lambda x: html.escape(x, quote=True)
     alts = ''.join(f'<link rel="alternate" hreflang="{HL[k]}" href="{URL[k]}">\n' for k in ('pt', 'en', 'es'))
@@ -50,10 +56,16 @@ def seo(L):
             f'<link rel="alternate" hreflang="x-default" href="{URL["en"]}">\n'
             '<meta property="og:type" content="website">\n'
             '<meta property="og:site_name" content="Tradutor de Legendas">\n'
-            f'<meta property="og:title" content="{e(TITLE[L])}">\n'
-            f'<meta property="og:description" content="{e(DESC[L])}">\n'
+            f'<meta property="og:title" content="{e(CARD[L][0])}">\n'
+            f'<meta property="og:description" content="{e(CARD[L][1])}">\n'
             f'<meta property="og:url" content="{URL[L]}">\n'
             f'<meta property="og:locale" content="{OGL[L]}">\n'
+            f'<meta property="og:image" content="{SITE}img/cartao-{L}.jpg">\n'
+            '<meta property="og:image:type" content="image/jpeg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+            f'<meta property="og:image:alt" content="{e(CARD[L][2])}">\n'
+            '<meta name="twitter:card" content="summary_large_image">\n'
+            '<meta name="theme-color" content="#09090b">\n'
+            f'<link rel="icon" href="{SITE}img/icone.svg" type="image/svg+xml">\n<link rel="icon" href="{SITE}img/icone-48.png" sizes="48x48" type="image/png">\n<link rel="apple-touch-icon" href="{SITE}img/icone-180.png">\n'
             '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script><!--/SEO-->')
 
 
